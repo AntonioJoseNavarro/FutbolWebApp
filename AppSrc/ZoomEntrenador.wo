@@ -7,6 +7,7 @@ Use cWebPanel.pkg
 Use cWebMenuGroup.pkg
 Use cWebMenuItem.pkg
 Use cWebForm.pkg
+Use cWebButton.pkg
 Use cWebHtmlBox.pkg
 Use SelectEquipo.wo
 // Funciones HTML (banderas, insignias, liga)
@@ -130,6 +131,21 @@ Object oZoomEntrenador is a cWebView
                 Send NavigatePath
             End_Procedure
         End_Object 
+
+        // Sprint 4: despedir al entrenador (dejarlo sin equipo).
+        // Vacia el DDO de equipo (y por propagacion el de liga). Al pulsar
+        // Guardar, el attach pone EquipoID a 0 y el DD lo envia como NULL.
+        Object oDespedirBtn is a cWebButton
+            Set psCaption to "Despedir"
+            Set piColumnSpan to 4
+            Set piColumnIndex to 0
+            // Mismo estilo que el boton "Ver posiciones" de ZoomJugador
+            Set psCSSClass to "BotonFutbol"
+
+            Procedure OnClick
+                Send Clear of oequipo_DD
+            End_Procedure
+        End_Object
     End_Object 
 
     // Sprint 3: textos de los botones en espanol (misma posicion que antes)
@@ -246,6 +262,9 @@ Object oZoomEntrenador is a cWebView
         WebSet pbRender of oSaveBtn to False
         WebSet pbRender of oCancelChangesBtn to False
         WebSet pbRender of oDeleteBtn to False
+
+        // Sprint 4: el boton "Despedir" solo se muestra si hay un entrenador cargado
+        WebSet pbRender of oDespedirBtn to bHasRecord
 
         If (NavigateData.bReadOnly) Begin
             WebSet pbRender of oEditBtn to True

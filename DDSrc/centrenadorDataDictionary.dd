@@ -11,6 +11,9 @@ Class centrenadorDataDictionary is a DataDictionary
 
         Set Add_Server_File to equipo.File_Number
 
+        // Sprint 4: un entrenador puede no tener equipo (EquipoID admite NULL)
+        Set ParentNullAllowed equipo.File_Number to True
+
         Set Foreign_Field_Option DD_KEYFIELD DD_NOPUT to True
         Set Foreign_Field_Option DD_KEYFIELD DD_FINDREQ to True
         Set Foreign_Field_Option DD_INDEXFIELD DD_NOPUT to True
@@ -23,6 +26,19 @@ Class centrenadorDataDictionary is a DataDictionary
         Set Field_Option Field entrenador.Apellido DD_DISPLAYONLY to True
         Set Field_Option Field entrenador.Apellido DD_REQUIRED to True
 
+    End_Procedure
+
+    // Sprint 4: ultimo evento antes de enviar el registro a MySQL.
+    // DataFlex guarda "sin equipo" como 0, pero en MySQL un 0 en la
+    // clave ajena da error (no existe el equipo 0). Si EquipoID es 0,
+    // se marca la columna como NULL para que se guarde NULL.
+    Procedure Attach_Main_File
+        Forward Send Attach_Main_File
+
+        If (entrenador.EquipoID = 0) Begin
+            // EquipoID es el campo 5 de la tabla entrenador (ver entrenador.fd)
+            Set_Attribute DF_FIELD_IS_NULL of entrenador.File_Number 5 to True
+        End
     End_Procedure
 
 End_Class
