@@ -29,4 +29,37 @@ Class cequipoDataDictionary is a DataDictionary
 
     End_Procedure
 
+    // Sprint 4: contador de equipos de cada liga.
+    // Backout se ejecuta con la liga ANTIGUA cargada (registro original):
+    // se le resta 1. Tambien se ejecuta al borrar un equipo.
+    Procedure Backout
+        Forward Send Backout
+        Subtract 1 from liga.Equipos
+    End_Procedure
+
+    // Update se ejecuta con la liga NUEVA cargada: se le suma 1.
+    // Tambien se ejecuta al crear un equipo.
+    Procedure Update
+        Forward Send Update
+        Add 1 to liga.Equipos
+    End_Procedure
+
+    // Validate_Save se ejecuta despues de Update. Si la liga nueva
+    // supera su maximo de equipos, se cancela el guardado (rollback).
+    Function Validate_Save Returns Integer
+        Integer iRetVal
+
+        Forward Get Validate_Save to iRetVal
+        If (iRetVal) Begin
+            Function_Return iRetVal
+        End
+
+        If (liga.Equipos > liga.EquiposMax) Begin
+            Send UserError "La liga ya tiene el maximo de equipos permitido." "Liga completa"
+            Function_Return 1
+        End
+
+        Function_Return 0
+    End_Function
+
 End_Class
