@@ -1,5 +1,5 @@
 Compiling Program: C:\DataFlexProjects\FutbolWebApp\AppSrc\WebApp.src
-Memory Available: 4234723328
+Memory Available: 4115476480
 1>Use AllWebAppClasses.pkg
 Using pre-compiled package ALLWEBAPPCLASSES.PKG
 Including file: AllWebAppClasses.x64.pkd    (C:\Program Files\DataFlex 25.0\Pkg\AllWebAppClasses.x64.pkd)
@@ -4731,7 +4731,7 @@ Including file: SelectJugador.wo    (C:\DataFlexProjects\FutbolWebApp\AppSrc\Sel
 40106>Send StartWebApp of oWebApp
 40107>
 Summary
-Memory Available: 4219469824
+Memory Available: 4109225984
 Total Warnings : 0
 Total Errors   : 0
 Total Symbols  : 25865

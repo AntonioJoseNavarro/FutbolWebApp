@@ -762,3 +762,26 @@ div.WebCon_TopLabel.WebCon_FloatEnabled > label.WebCon_Float {
     color: #ffffff;
     background-color: #1b5e20;
 }
+
+/* ---------- 29. Desplegables de nacionalidad (Sprint 4) ----------
+   cWebCombo: texto blanco como el resto de campos y lista en modo oscuro.
+   La lista abierta la dibuja el navegador: solo se cambian los colores. */
+.WebCombo select {
+    color: #ffffff !important;
+    background-color: transparent !important;
+    font-size: 15px !important;
+    color-scheme: dark;
+    cursor: pointer;
+}
+
+/* Opciones de la lista: fondo gris oscuro y texto blanco */
+.WebCombo select option {
+    background-color: #37474f;
+    color: #ffffff;
+}
+
+/* Opcion elegida: dorada con texto oscuro (como la fila seleccionada de las listas) */
+.WebCombo select option:checked {
+    background-color: #fbc02d;
+    color: #212121;
+}
