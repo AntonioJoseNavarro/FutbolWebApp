@@ -16,6 +16,13 @@ Class centrenadorDataDictionary is a DataDictionary
         Set Foreign_Field_Option DD_INDEXFIELD DD_NOPUT to True
         Set Foreign_Field_Option DD_DEFAULT DD_DISPLAYONLY to True
 
+        Set Key_Field_State Field entrenador.ID to True
+
+        Set Field_Option Field entrenador.Nombre DD_DISPLAYONLY to True
+        Set Field_Option Field entrenador.Nombre DD_REQUIRED to True
+        Set Field_Option Field entrenador.Apellido DD_DISPLAYONLY to True
+        Set Field_Option Field entrenador.Apellido DD_REQUIRED to True
+
     End_Procedure
 
 End_Class
