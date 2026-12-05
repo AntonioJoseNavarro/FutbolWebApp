@@ -3,6 +3,12 @@
 Open jugador
 Open jugadorposicion
 Open equipo
+Open CodeMast
+
+// Sprint 4: valores validos de la nacionalidad (CodeMast, tipo NACION)
+Object oJugadorNacionalidad_VT is a CodeValidationTable
+    Set Type_Value to "NACION"
+End_Object
 
 Class cjugadorDataDictionary is a DataDictionary
     
@@ -18,6 +24,16 @@ Class cjugadorDataDictionary is a DataDictionary
         Set Foreign_Field_Option DD_KEYFIELD DD_FINDREQ to True
         Set Foreign_Field_Option DD_INDEXFIELD DD_NOPUT to True
         Set Foreign_Field_Option DD_DEFAULT DD_DISPLAYONLY to True
+
+        Set Key_Field_State Field jugador.ID to True
+
+        Set Field_Option Field jugador.Nombre DD_DISPLAYONLY to True
+        Set Field_Option Field jugador.Nombre DD_REQUIRED to True
+        Set Field_Option Field jugador.Apellido DD_DISPLAYONLY to True
+        Set Field_Option Field jugador.Apellido DD_REQUIRED to True
+
+        // Sprint 4: la nacionalidad solo admite los codigos de CodeMast (NACION)
+        Set Field_Value_Table Field jugador.Nacionalidad to oJugadorNacionalidad_VT
 
     End_Procedure
 
