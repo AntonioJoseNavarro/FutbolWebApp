@@ -2,6 +2,12 @@
 
 Open entrenador
 Open equipo
+Open CodeMast
+
+// Sprint 4: valores validos de la nacionalidad (CodeMast, tipo NACION)
+Object oEntrenadorNacionalidad_VT is a CodeValidationTable
+    Set Type_Value to "NACION"
+End_Object
 
 Class centrenadorDataDictionary is a DataDictionary
     
@@ -25,6 +31,9 @@ Class centrenadorDataDictionary is a DataDictionary
         Set Field_Option Field entrenador.Nombre DD_REQUIRED to True
         Set Field_Option Field entrenador.Apellido DD_DISPLAYONLY to True
         Set Field_Option Field entrenador.Apellido DD_REQUIRED to True
+
+        // Sprint 4: la nacionalidad solo admite los codigos de CodeMast (NACION)
+        Set Field_Value_Table Field entrenador.Nacionalidad to oEntrenadorNacionalidad_VT
 
     End_Procedure
 

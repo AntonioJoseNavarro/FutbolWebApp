@@ -5,17 +5,88 @@
 
 // Tabla que se consulta en EntrenadorHtml (solo lectura)
 Open entrenador
+// Sprint 4: tabla de validacion de nacionalidades (solo lectura)
+Open CodeMast
 
 // ---------------------------------------------------------------
 // Codigo de bandera (flagcdn.com) a partir de una nacionalidad o pais.
+// Sprint 4: primero los codigos de nacionalidad de CodeMast (ESP, ALE...);
+// despues los nombres (se siguen usando para el pais de las ligas).
 // Devuelve "" si no se reconoce.
 // ---------------------------------------------------------------
 Function CodigoBandera Global String sNac Returns String
-    String sTexto sCod
+    String sTexto sCodNac sCod
 
     Move (Trim(sNac)) to sTexto
+    Move (Uppercase(sTexto)) to sCodNac
     Move "" to sCod
 
+    // Sprint 4: codigos de nacionalidad (CodeMast, tipo NACION)
+    Case Begin
+        Case (sCodNac = "ALE")
+            Move "de" to sCod
+            Case Break
+        Case (sCodNac = "ARG")
+            Move "ar" to sCod
+            Case Break
+        Case (sCodNac = "BEL")
+            Move "be" to sCod
+            Case Break
+        Case (sCodNac = "BRA")
+            Move "br" to sCod
+            Case Break
+        Case (sCodNac = "COL")
+            Move "co" to sCod
+            Case Break
+        Case (sCodNac = "EGI")
+            Move "eg" to sCod
+            Case Break
+        Case (sCodNac = "ESC")
+            Move "gb-sct" to sCod
+            Case Break
+        Case (sCodNac = "ESL")
+            Move "si" to sCod
+            Case Break
+        Case (sCodNac = "ESP")
+            Move "es" to sCod
+            Case Break
+        Case (sCodNac = "FRA")
+            Move "fr" to sCod
+            Case Break
+        Case (sCodNac = "HUN")
+            Move "hu" to sCod
+            Case Break
+        Case (sCodNac = "ING")
+            Move "gb-eng" to sCod
+            Case Break
+        Case (sCodNac = "ITA")
+            Move "it" to sCod
+            Case Break
+        Case (sCodNac = "MOZ")
+            Move "mz" to sCod
+            Case Break
+        Case (sCodNac = "HOL")
+            Move "nl" to sCod
+            Case Break
+        Case (sCodNac = "NOR")
+            Move "no" to sCod
+            Case Break
+        Case (sCodNac = "POL")
+            Move "pl" to sCod
+            Case Break
+        Case (sCodNac = "POR")
+            Move "pt" to sCod
+            Case Break
+        Case (sCodNac = "URU")
+            Move "uy" to sCod
+            Case Break
+    Case End
+
+    If (sCod <> "") Begin
+        Function_Return sCod
+    End
+
+    // Nombres de nacionalidad o pais (por ejemplo, el pais de las ligas)
     Case Begin
         Case (Left(sTexto, 4) = "Espa")
             Move "es" to sCod
@@ -81,7 +152,33 @@ Function CodigoBandera Global String sNac Returns String
 End_Function
 
 // ---------------------------------------------------------------
+// Sprint 4: texto de una nacionalidad a partir de su codigo.
+// Busca el codigo en CodeMast (tipo NACION) y devuelve la descripcion
+// ("ESP" -> "Español"). Si no lo encuentra, devuelve el valor tal cual.
+// ---------------------------------------------------------------
+Function TextoNacionalidad Global String sNac Returns String
+    String sTexto
+
+    Move (Trim(sNac)) to sTexto
+    If (sTexto = "") Begin
+        Function_Return ""
+    End
+
+    Clear CodeMast
+    Move "NACION" to CodeMast.Type
+    Move sTexto   to CodeMast.Code
+    Find EQ CodeMast by Index.1
+
+    If (Found) Begin
+        Function_Return (Trim(CodeMast.Description))
+    End
+
+    Function_Return sTexto
+End_Function
+
+// ---------------------------------------------------------------
 // Bandera + texto (nacionalidades y paises).
+// Sprint 4: si es un codigo de nacionalidad se muestra su descripcion.
 // Imagenes de banderas de flagcdn.com
 // ---------------------------------------------------------------
 Function BanderaHtml Global String sNac Returns String
@@ -89,6 +186,7 @@ Function BanderaHtml Global String sNac Returns String
 
     Move (Trim(sNac)) to sTexto
     Move (CodigoBandera(sTexto)) to sCod
+    Move (TextoNacionalidad(sTexto)) to sTexto
 
     If (sCod = "") Begin
         Function_Return (htmlEncode(sTexto))
