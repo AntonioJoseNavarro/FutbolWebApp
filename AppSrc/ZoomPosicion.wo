@@ -14,6 +14,10 @@ Use Banderas.pkg
 Use cposicionDataDictionary.dd
 // Sprint 3: tabla hija, necesaria para poder borrar posiciones
 Use cjugadorposicionDataDictionary.dd
+// Cascada posicion: el otro padre de jugadorposicion (jugador) y sus padres
+Use cligaDataDictionary.dd
+Use cequipoDataDictionary.dd
+Use cjugadorDataDictionary.dd
 
 Object oZoomPosicion is a cWebView
     Set piColumnCount to 12
@@ -24,11 +28,10 @@ Object oZoomPosicion is a cWebView
     Set Verify_Save_Msg to 0
     Set piMaxWidth to 1024
 
+    // Cascada posicion: se deja el borrado en cascada (por defecto), como la
+    // clave ajena de MySQL (fkJPPosicion ON DELETE CASCADE): al borrar una
+    // posicion se borran tambien sus asignaciones a jugadores.
     Object oposicion_DD is a cposicionDataDictionary
-        // Sprint 3: no borrar en cascada. Si algun jugador tiene esta
-        // posicion, el borrado se rechaza en lugar de borrar sus asignaciones.
-        Set Cascade_Delete_State to False
-
         // Sprint 3: al cargar otra posicion se redibuja el cromo de la cabecera
         Procedure OnNewCurrentRecord RowID riOldRowId RowID riNewRowId
             Forward Send OnNewCurrentRecord riOldRowId riNewRowId
@@ -36,10 +39,24 @@ Object oZoomPosicion is a cWebView
         End_Procedure
     End_Object 
 
+    // Cascada posicion: jugador es el otro padre de jugadorposicion.
+    // La estructura de DDOs del hijo tiene que estar completa para borrar.
+    Object oliga_DD is a cligaDataDictionary
+    End_Object
+
+    Object oequipo_DD is a cequipoDataDictionary
+        Set DDO_Server to oliga_DD
+    End_Object
+
+    Object ojugador_DD is a cjugadorDataDictionary
+        Set DDO_Server to oequipo_DD
+    End_Object
+
     // Sprint 3: hijo de posicion (jugadores que tienen cada posicion).
-    // El DD lo necesita para comprobar si la posicion se usa antes de borrarla.
+    // El DD lo necesita para poder borrar la posicion.
     Object ojugadorposicion_DD is a cjugadorposicionDataDictionary
         Set DDO_Server to oposicion_DD
+        Set DDO_Server to ojugador_DD
     End_Object
 
     Set Main_DD to oposicion_DD
