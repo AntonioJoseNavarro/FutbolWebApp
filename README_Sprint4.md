@@ -2,10 +2,10 @@
 
 | | |
 |---|---|
-| **Ramas** | `feature/clase-dd`, `feature/despedir-entrenador`, `feature/validacion-nacionalidad`, `feature/contador-equipos`, `feature/estilo-desplegables`, `feature/documentacion-sprint4` |
+| **Ramas** | `feature/clase-dd`, `feature/despedir-entrenador`, `feature/validacion-nacionalidad`, `feature/contador-equipos`, `feature/estilo-desplegables`, `feature/documentacion-sprint4`, `feature/nombre-solo-al-editar` |
 | **Entrega** | 10 de diciembre de 2026 |
 | **Cierre** | 17 de diciembre de 2026 |
-| **Última actualización** | 5 de diciembre de 2026 |
+| **Última actualización** | 9 de diciembre de 2026 |
 
 Objetivo del sprint: trabajar con las clases Data Dictionary (constructor, atributos de tabla y de campo), el soporte de padres nulos, las tablas de validación (`CodeType` / `CodeMast`) y los eventos del guardado (`Request_Save`).
 
@@ -20,9 +20,9 @@ Cada bloque se hizo en su propia rama `feature`, se probó y se fusionó en `dev
 
 ---
 
-## 1. Construcción de la clase (`feature/clase-dd`)
+## 1. Construcción de la clase (`feature/clase-dd`, `feature/nombre-solo-al-editar`)
 - **Clave primaria protegida** en las 6 tablas con `Set Key_Field_State Field tabla.ID to True`. El ID no se puede modificar desde la aplicación.
-- **Nombre y Apellido no modificables** con `DD_DISPLAYONLY`. Se probaron las tres opciones en la ficha de Posición:
+- **Nombre y Apellido solo se pueden escribir al crear el registro.** Al editar un registro existente quedan bloqueados. Se probaron las opciones en la ficha de Posición:
 
   | Opción | Escribir en un registro existente | Escribir en un registro nuevo |
   |---|---|---|
@@ -30,8 +30,14 @@ Cada bloque se hizo en su propia rama `feature`, se probó y se fusionó en `dev
   | `DD_NOENTER` | No | No |
   | `DD_NOPUT` | No | No |
   | `DD_DISPLAYONLY` | No | No |
+  | `Key_Field_State` | No | Sí |
 
-  Se eligió **DisplayOnly** porque es la más restrictiva: no deja escribir ni guardar cambios, tampoco si se cambian por código.
+  Primero se usó **DisplayOnly**, pero bloquea el campo también al crear. El profesor confirmó que debe bloquearse solo al editar un registro existente, así que se cambió a **`Key_Field_State`** (protección de campo clave): solo deja escribir el valor cuando el registro se crea.
+  - `posicion.Nombre`, `liga.Nombre`, `equipo.Nombre`
+  - `entrenador.Nombre`, `entrenador.Apellido`
+  - `jugador.Nombre`, `jugador.Apellido`
+- Con el cambio vuelve a funcionar la lupa del nombre del equipo en las fichas de entrenador y jugador, que con DisplayOnly no se abría.
+- Probado en las 5 tablas: en un registro existente no deja escribir y en uno nuevo sí. Crear un jugador y editar su nacionalidad guarda correctamente.
 - **Campos obligatorios** (`DD_REQUIRED`) en los campos `NOT NULL`: muestran un asterisco rojo y el aviso de DataFlex en lugar de un error de base de datos.
   - `posicion.Nombre`
   - `liga.Nombre`, `liga.Pais`, `liga.EquiposMax` (`liga.Equipos` no, porque una liga nueva tiene 0 equipos)

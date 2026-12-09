@@ -27,9 +27,11 @@ Class centrenadorDataDictionary is a DataDictionary
 
         Set Key_Field_State Field entrenador.ID to True
 
-        Set Field_Option Field entrenador.Nombre DD_DISPLAYONLY to True
+        // Sprint 4: Nombre y Apellido solo se pueden escribir al crear el entrenador
+        // (proteccion de campo clave: no se pueden cambiar en un registro existente)
+        Set Key_Field_State Field entrenador.Nombre to True
         Set Field_Option Field entrenador.Nombre DD_REQUIRED to True
-        Set Field_Option Field entrenador.Apellido DD_DISPLAYONLY to True
+        Set Key_Field_State Field entrenador.Apellido to True
         Set Field_Option Field entrenador.Apellido DD_REQUIRED to True
 
         // Sprint 4: la nacionalidad solo admite los codigos de CodeMast (NACION)

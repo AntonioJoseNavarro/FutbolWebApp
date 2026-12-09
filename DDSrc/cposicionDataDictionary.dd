@@ -18,7 +18,9 @@ Class cposicionDataDictionary is a DataDictionary
 
         Set Key_Field_State Field posicion.ID to True
 
-        Set Field_Option Field posicion.Nombre DD_DISPLAYONLY to True
+        // Sprint 4: Nombre solo se puede escribir al crear la posicion
+        // (proteccion de campo clave: no se puede cambiar en un registro existente)
+        Set Key_Field_State Field posicion.Nombre to True
         Set Field_Option Field posicion.Nombre DD_REQUIRED to True
 
     End_Procedure
