@@ -19,6 +19,9 @@ Use Banderas.pkg
 Use cligaDataDictionary.dd
 Use cequipoDataDictionary.dd
 Use cjugadorDataDictionary.dd
+// Borrar jugador: tabla hija y su otro padre, necesarios para poder borrar jugadores
+Use cposicionDataDictionary.dd
+Use cjugadorposicionDataDictionary.dd
 
 Object oZoomJugador is a cWebView
     Set piColumnCount to 12
@@ -58,6 +61,20 @@ Object oZoomJugador is a cWebView
             Send ActualizarCabecera
         End_Procedure
     End_Object 
+
+    // Borrar jugador: posicion es el otro padre de jugadorposicion.
+    // La estructura de DDOs del hijo tiene que estar completa para borrar.
+    Object oposicion_DD is a cposicionDataDictionary
+    End_Object
+
+    // Borrar jugador: hijo de jugador (posiciones de cada jugador).
+    // El DD lo necesita para poder borrar un jugador. Se deja el borrado
+    // en cascada (por defecto), como la clave ajena de MySQL (ON DELETE
+    // CASCADE): al borrar un jugador se borran tambien sus posiciones.
+    Object ojugadorposicion_DD is a cjugadorposicionDataDictionary
+        Set DDO_Server to ojugador_DD
+        Set DDO_Server to oposicion_DD
+    End_Object
 
     Set Main_DD to ojugador_DD
     Set Server  to ojugador_DD

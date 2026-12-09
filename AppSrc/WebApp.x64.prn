@@ -1,5 +1,5 @@
 Compiling Program: C:\DataFlexProjects\FutbolWebApp\AppSrc\WebApp.src
-Memory Available: 3995283456
+Memory Available: 3752538112
 1>Use AllWebAppClasses.pkg
 Using pre-compiled package ALLWEBAPPCLASSES.PKG
 Including file: AllWebAppClasses.x64.pkd    (C:\Program Files\DataFlex 25.0\Pkg\AllWebAppClasses.x64.pkd)
@@ -4197,6 +4197,9 @@ Including file: cjugadorDataDictionary.dd    (C:\DataFlexProjects\FutbolWebApp\D
 39627>>>>>    End_Procedure
 39628>>>>>
 39628>>>>>End_Class
+39629>>>// Borrar jugador: tabla hija y su otro padre, necesarios para poder borrar jugadores
+39629>>>Use cposicionDataDictionary.dd
+39629>>>Use cjugadorposicionDataDictionary.dd
 39629>>>
 39629>>>Object oZoomJugador is a cWebView
 39631>>>    Set piColumnCount to 12
@@ -4237,518 +4240,532 @@ Including file: cjugadorDataDictionary.dd    (C:\DataFlexProjects\FutbolWebApp\D
 39668>>>        End_Procedure
 39669>>>    End_Object 
 39670>>>
-39670>>>    Set Main_DD to ojugador_DD
-39671>>>    Set Server  to ojugador_DD
-39672>>>
-39672>>>
-39672>>>    Object oWebMainPanel is a cWebPanel
-39674>>>        Set piColumnCount to 12
-39675>>>        WebSetResponsive piColumnCount rmMobile to 4
-39676>>>
-39676>>>        // Sprint 3: cabecera tipo "cromo" del jugador (se rellena en ActualizarCabecera)
-39676>>>        Object oCabecera is a cWebHtmlBox
-39678>>>            Set piColumnSpan to 0
-39679>>>            Set psHtml to ''
-39680>>>        End_Object
-39681>>>
-39681>>>        Object ojugadorID is a cWebForm
-39683>>>            Entry_Item jugador.ID
-39684>>>            Set piColumnSpan to 2
-39685>>>            Set piColumnIndex to 0
-39686>>>            Set peLabelPosition to lpTop
-39687>>>            Set psLabel to "ID"
-39688>>>        End_Object 
+39670>>>    // Borrar jugador: posicion es el otro padre de jugadorposicion.
+39670>>>    // La estructura de DDOs del hijo tiene que estar completa para borrar.
+39670>>>    Object oposicion_DD is a cposicionDataDictionary
+39672>>>    End_Object
+39673>>>
+39673>>>    // Borrar jugador: hijo de jugador (posiciones de cada jugador).
+39673>>>    // El DD lo necesita para poder borrar un jugador. Se deja el borrado
+39673>>>    // en cascada (por defecto), como la clave ajena de MySQL (ON DELETE
+39673>>>    // CASCADE): al borrar un jugador se borran tambien sus posiciones.
+39673>>>    Object ojugadorposicion_DD is a cjugadorposicionDataDictionary
+39675>>>        Set DDO_Server to ojugador_DD
+39676>>>        Set DDO_Server to oposicion_DD
+39677>>>    End_Object
+39678>>>
+39678>>>    Set Main_DD to ojugador_DD
+39679>>>    Set Server  to ojugador_DD
+39680>>>
+39680>>>
+39680>>>    Object oWebMainPanel is a cWebPanel
+39682>>>        Set piColumnCount to 12
+39683>>>        WebSetResponsive piColumnCount rmMobile to 4
+39684>>>
+39684>>>        // Sprint 3: cabecera tipo "cromo" del jugador (se rellena en ActualizarCabecera)
+39684>>>        Object oCabecera is a cWebHtmlBox
+39686>>>            Set piColumnSpan to 0
+39687>>>            Set psHtml to ''
+39688>>>        End_Object
 39689>>>
-39689>>>        Object ojugadorNombre is a cWebForm
-39691>>>            Entry_Item jugador.Nombre
-39692>>>            Set piColumnSpan to 10
+39689>>>        Object ojugadorID is a cWebForm
+39691>>>            Entry_Item jugador.ID
+39692>>>            Set piColumnSpan to 2
 39693>>>            Set piColumnIndex to 0
 39694>>>            Set peLabelPosition to lpTop
-39695>>>            Set psLabel to "Nombre"
+39695>>>            Set psLabel to "ID"
 39696>>>        End_Object 
 39697>>>
-39697>>>        Object ojugadorApellido is a cWebForm
-39699>>>            Entry_Item jugador.Apellido
+39697>>>        Object ojugadorNombre is a cWebForm
+39699>>>            Entry_Item jugador.Nombre
 39700>>>            Set piColumnSpan to 10
 39701>>>            Set piColumnIndex to 0
 39702>>>            Set peLabelPosition to lpTop
-39703>>>            Set psLabel to "Apellido"
+39703>>>            Set psLabel to "Nombre"
 39704>>>        End_Object 
 39705>>>
-39705>>>        // Sprint 4: desplegable con las nacionalidades validas (CodeMast, tipo NACION)
-39705>>>        Object ojugadorNacionalidad is a cWebCombo
-39707>>>            Entry_Item jugador.Nacionalidad
-39708>>>            Set piColumnSpan to 8
+39705>>>        Object ojugadorApellido is a cWebForm
+39707>>>            Entry_Item jugador.Apellido
+39708>>>            Set piColumnSpan to 10
 39709>>>            Set piColumnIndex to 0
 39710>>>            Set peLabelPosition to lpTop
-39711>>>            Set psLabel to "Nacionalidad"
+39711>>>            Set psLabel to "Apellido"
 39712>>>        End_Object 
 39713>>>
-39713>>>        Object oequipoID is a cWebForm
-39715>>>            Entry_Item equipo.ID
-39716>>>            Set piColumnSpan to 2
+39713>>>        // Sprint 4: desplegable con las nacionalidades validas (CodeMast, tipo NACION)
+39713>>>        Object ojugadorNacionalidad is a cWebCombo
+39715>>>            Entry_Item jugador.Nacionalidad
+39716>>>            Set piColumnSpan to 8
 39717>>>            Set piColumnIndex to 0
 39718>>>            Set peLabelPosition to lpTop
-39719>>>            Set psLabel to "ID Equipo"
-39720>>>            Set pbPromptButton to True
+39719>>>            Set psLabel to "Nacionalidad"
+39720>>>        End_Object 
 39721>>>
-39721>>>            WebRegisterPath ntNavigateForward oSelectEquipo
-39727>>>
-39727>>>            Procedure OnPrompt
-39730>>>                Send NavigatePath
-39731>>>            End_Procedure
-39732>>>        End_Object 
-39733>>>
-39733>>>        Object oequipoNombre is a cWebForm
-39735>>>            Entry_Item equipo.Nombre
-39736>>>            Set piColumnSpan to 12
-39737>>>            Set piColumnIndex to 0
-39738>>>            Set peLabelPosition to lpTop
-39739>>>            Set psLabel to "Equipo"
-39740>>>            Set pbPromptButton to True
+39721>>>        Object oequipoID is a cWebForm
+39723>>>            Entry_Item equipo.ID
+39724>>>            Set piColumnSpan to 2
+39725>>>            Set piColumnIndex to 0
+39726>>>            Set peLabelPosition to lpTop
+39727>>>            Set psLabel to "ID Equipo"
+39728>>>            Set pbPromptButton to True
+39729>>>
+39729>>>            WebRegisterPath ntNavigateForward oSelectEquipo
+39735>>>
+39735>>>            Procedure OnPrompt
+39738>>>                Send NavigatePath
+39739>>>            End_Procedure
+39740>>>        End_Object 
 39741>>>
-39741>>>            WebRegisterPath ntNavigateForward oSelectEquipo
-39747>>>
-39747>>>            Procedure OnPrompt
-39750>>>                Send NavigatePath
-39751>>>            End_Procedure
-39752>>>        End_Object 
-39753>>>
-39753>>>        // Sprint 2 - Punto 4: navegacion Undefined (jugador -> posiciones).
-39753>>>        // jugador y posicion no tienen relacion directa (solo a traves de
-39753>>>        // jugadorposicion), por eso DataFlex no puede intercambiar datos
-39753>>>        // entre sus DD y el tipo de navegacion es nfUndefined.
-39753>>>        Object oVerPosicionesBtn is a cWebButton
-39755>>>            Set psCaption to "Ver posiciones"
-39756>>>            Set piColumnSpan to 4
-39757>>>            Set piColumnIndex to 0
-39758>>>            // Mismo estilo que el boton de ZoomLiga (application.css)
-39758>>>            Set psCSSClass to "BotonFutbol"
-39759>>>
-39759>>>            WebRegisterPath ntNavigateForward oSelectPosicion
-39765>>>
-39765>>>            Procedure OnClick
-39768>>>                Send NavigatePath
-39769>>>            End_Procedure
-39770>>>        End_Object
-39771>>>    End_Object 
-39772>>>
-39772>>>    // Sprint 3: textos de los botones en espanol (misma posicion que antes)
-39772>>>    Object oActionGroup is a cWebMenuGroup
-39774>>>
-39774>>>        Object oSaveBtn is a cWebMenuItem
-39776>>>            Set psCSSClass to "WebSaveMenuItem"
-39777>>>            Set psCaption to "Guardar"
-39778>>>
-39778>>>            Procedure OnClick
-39781>>>                Send Request_Save
-39782>>>            End_Procedure
-39783>>>
-39783>>>        End_Object 
-39784>>>
-39784>>>        Object oEditBtn is a cWebMenuItem
-39786>>>            Set psCSSClass to "WebEditMenuItem"
-39787>>>            Set psCaption to "Editar"
-39788>>>            Procedure OnClick
-39791>>>                Send ChangeEditMode True
-39792>>>                Send SetActionButtons
-39793>>>            End_Procedure
-39794>>>
-39794>>>        End_Object 
-39795>>>
-39795>>>        Object oDeleteBtn is a cWebMenuItem
-39797>>>            Set psCSSClass to "WebDeleteMenuItem"
-39798>>>            Set psCaption to "Eliminar"
-39799>>>            Set peActionDisplay to adMenu
-39800>>>
-39800>>>            Procedure OnClick
-39803>>>                Send Request_Delete
-39804>>>            End_Procedure
-39805>>>
-39805>>>        End_Object 
-39806>>>
-39806>>>        Object oCancelChangesBtn is a cWebMenuItem
-39808>>>            Set psCSSClass to "WebIcon_Refresh"
-39809>>>            Set psCaption to "Deshacer cambios"
-39810>>>            Set peActionDisplay to adMenu
-39811>>>            Procedure OnClick
-39814>>>                Send RefreshRecord
-39815>>>            End_Procedure
-39816>>>
-39816>>>        End_Object 
-39817>>>    End_Object 
-39818>>>
-39818>>>    // Sprint 3: construye el cromo de la cabecera con los datos actuales
-39818>>>    // de los DDO (jugador y, por el relate, su equipo y su liga).
-39818>>>    // Estructura: franja del club | nombre + datos con etiquetas | dorsal
-39818>>>    Procedure ActualizarCabecera
-39821>>>        String sNombre sApellido sNac sEquipo sLiga sPais sClase sHtml sID sMarca
-39821>>>        Integer iID iEquipoID
-39821>>>
-39821>>>        Get Field_Current_Value of ojugador_DD Field jugador.ID           to iID
-39822>>>        Get Field_Current_Value of ojugador_DD Field jugador.Nombre       to sNombre
-39823>>>        Get Field_Current_Value of ojugador_DD Field jugador.Apellido     to sApellido
-39824>>>        Get Field_Current_Value of ojugador_DD Field jugador.Nacionalidad to sNac
-39825>>>        Get File_Field_Current_Value of ojugador_DD File_Field equipo.ID     to iEquipoID
-39826>>>        Get File_Field_Current_Value of ojugador_DD File_Field equipo.Nombre to sEquipo
-39827>>>        Get File_Field_Current_Value of ojugador_DD File_Field liga.Nombre   to sLiga
-39828>>>        Get File_Field_Current_Value of ojugador_DD File_Field liga.Pais     to sPais
+39741>>>        Object oequipoNombre is a cWebForm
+39743>>>            Entry_Item equipo.Nombre
+39744>>>            Set piColumnSpan to 12
+39745>>>            Set piColumnIndex to 0
+39746>>>            Set peLabelPosition to lpTop
+39747>>>            Set psLabel to "Equipo"
+39748>>>            Set pbPromptButton to True
+39749>>>
+39749>>>            WebRegisterPath ntNavigateForward oSelectEquipo
+39755>>>
+39755>>>            Procedure OnPrompt
+39758>>>                Send NavigatePath
+39759>>>            End_Procedure
+39760>>>        End_Object 
+39761>>>
+39761>>>        // Sprint 2 - Punto 4: navegacion Undefined (jugador -> posiciones).
+39761>>>        // jugador y posicion no tienen relacion directa (solo a traves de
+39761>>>        // jugadorposicion), por eso DataFlex no puede intercambiar datos
+39761>>>        // entre sus DD y el tipo de navegacion es nfUndefined.
+39761>>>        Object oVerPosicionesBtn is a cWebButton
+39763>>>            Set psCaption to "Ver posiciones"
+39764>>>            Set piColumnSpan to 4
+39765>>>            Set piColumnIndex to 0
+39766>>>            // Mismo estilo que el boton de ZoomLiga (application.css)
+39766>>>            Set psCSSClass to "BotonFutbol"
+39767>>>
+39767>>>            WebRegisterPath ntNavigateForward oSelectPosicion
+39773>>>
+39773>>>            Procedure OnClick
+39776>>>                Send NavigatePath
+39777>>>            End_Procedure
+39778>>>        End_Object
+39779>>>    End_Object 
+39780>>>
+39780>>>    // Sprint 3: textos de los botones en espanol (misma posicion que antes)
+39780>>>    Object oActionGroup is a cWebMenuGroup
+39782>>>
+39782>>>        Object oSaveBtn is a cWebMenuItem
+39784>>>            Set psCSSClass to "WebSaveMenuItem"
+39785>>>            Set psCaption to "Guardar"
+39786>>>
+39786>>>            Procedure OnClick
+39789>>>                Send Request_Save
+39790>>>            End_Procedure
+39791>>>
+39791>>>        End_Object 
+39792>>>
+39792>>>        Object oEditBtn is a cWebMenuItem
+39794>>>            Set psCSSClass to "WebEditMenuItem"
+39795>>>            Set psCaption to "Editar"
+39796>>>            Procedure OnClick
+39799>>>                Send ChangeEditMode True
+39800>>>                Send SetActionButtons
+39801>>>            End_Procedure
+39802>>>
+39802>>>        End_Object 
+39803>>>
+39803>>>        Object oDeleteBtn is a cWebMenuItem
+39805>>>            Set psCSSClass to "WebDeleteMenuItem"
+39806>>>            Set psCaption to "Eliminar"
+39807>>>            Set peActionDisplay to adMenu
+39808>>>
+39808>>>            Procedure OnClick
+39811>>>                Send Request_Delete
+39812>>>            End_Procedure
+39813>>>
+39813>>>        End_Object 
+39814>>>
+39814>>>        Object oCancelChangesBtn is a cWebMenuItem
+39816>>>            Set psCSSClass to "WebIcon_Refresh"
+39817>>>            Set psCaption to "Deshacer cambios"
+39818>>>            Set peActionDisplay to adMenu
+39819>>>            Procedure OnClick
+39822>>>                Send RefreshRecord
+39823>>>            End_Procedure
+39824>>>
+39824>>>        End_Object 
+39825>>>    End_Object 
+39826>>>
+39826>>>    // Sprint 3: construye el cromo de la cabecera con los datos actuales
+39826>>>    // de los DDO (jugador y, por el relate, su equipo y su liga).
+39826>>>    // Estructura: franja del club | nombre + datos con etiquetas | dorsal
+39826>>>    Procedure ActualizarCabecera
+39829>>>        String sNombre sApellido sNac sEquipo sLiga sPais sClase sHtml sID sMarca
+39829>>>        Integer iID iEquipoID
 39829>>>
-39829>>>        // Jugador nuevo (sin nombre todavia)
-39829>>>        If ((Trim(sNombre) = "") and (Trim(sApellido) = "")) Begin
-39831>>>            Move ('<div class="Cromo"><div class="CromoFranja otro"></div>' + ;                  '<div class="CromoInfo"><div class="CromoNombre">Nuevo jugador</div>' + ;                  '<div class="CromoAviso">Rellena sus datos y elige su equipo</div></div></div>') to sHtml
-39832>>>        End
-39832>>>>
-39832>>>        Else Begin
-39833>>>            Move (ClaseEquipo(sEquipo)) to sClase
-39834>>>
-39834>>>            // Marca de agua: iniciales del club (o la inicial si no tiene colores)
-39834>>>            Move "" to sMarca
-39835>>>            If (Trim(sEquipo) <> "") Begin
-39837>>>                If (sClase = "otro") Begin
-39839>>>                    Move (Uppercase(Left(Trim(sEquipo), 1))) to sMarca
-39840>>>                End
+39829>>>        Get Field_Current_Value of ojugador_DD Field jugador.ID           to iID
+39830>>>        Get Field_Current_Value of ojugador_DD Field jugador.Nombre       to sNombre
+39831>>>        Get Field_Current_Value of ojugador_DD Field jugador.Apellido     to sApellido
+39832>>>        Get Field_Current_Value of ojugador_DD Field jugador.Nacionalidad to sNac
+39833>>>        Get File_Field_Current_Value of ojugador_DD File_Field equipo.ID     to iEquipoID
+39834>>>        Get File_Field_Current_Value of ojugador_DD File_Field equipo.Nombre to sEquipo
+39835>>>        Get File_Field_Current_Value of ojugador_DD File_Field liga.Nombre   to sLiga
+39836>>>        Get File_Field_Current_Value of ojugador_DD File_Field liga.Pais     to sPais
+39837>>>
+39837>>>        // Jugador nuevo (sin nombre todavia)
+39837>>>        If ((Trim(sNombre) = "") and (Trim(sApellido) = "")) Begin
+39839>>>            Move ('<div class="Cromo"><div class="CromoFranja otro"></div>' + ;                  '<div class="CromoInfo"><div class="CromoNombre">Nuevo jugador</div>' + ;                  '<div class="CromoAviso">Rellena sus datos y elige su equipo</div></div></div>') to sHtml
+39840>>>        End
 39840>>>>
-39840>>>                Else Begin
-39841>>>                    Move (Uppercase(sClase)) to sMarca
-39842>>>                End
-39842>>>>
-39842>>>            End
-39842>>>>
+39840>>>        Else Begin
+39841>>>            Move (ClaseEquipo(sEquipo)) to sClase
 39842>>>
-39842>>>            Move iID to sID
-39843>>>
-39843>>>            // Franja + nombre
-39843>>>            Move ('<div class="Cromo"><div class="CromoFranja ' + sClase + '"></div>' + ;                  '<div class="CromoInfo">' + ;                  '<div class="CromoNombre">' + htmlEncode(Trim(sNombre) + " " + Trim(sApellido)) + '</div>' + ;                  '<div class="CromoDatos">') to sHtml
-39844>>>
-39844>>>            // Datos con su etiqueta encima
-39844>>>            Move (sHtml + '<div class="CromoDato"><div class="CromoEtiqueta">Nacionalidad</div>' + BanderaHtml(sNac) + '</div>') to sHtml
-39845>>>            Move (sHtml + '<div class="CromoDato"><div class="CromoEtiqueta">Equipo</div>' + EquipoHtml(sEquipo) + '</div>') to sHtml
-39846>>>            Move (sHtml + '<div class="CromoDato"><div class="CromoEtiqueta">Liga</div>' + LigaHtml(sPais, sLiga) + '</div>') to sHtml
-39847>>>            If (iEquipoID <> 0) Begin
-39849>>>                Move (sHtml + '<div class="CromoDato"><div class="CromoEtiqueta">Entrenador</div>' + EntrenadorHtml(iEquipoID) + '</div>') to sHtml
+39842>>>            // Marca de agua: iniciales del club (o la inicial si no tiene colores)
+39842>>>            Move "" to sMarca
+39843>>>            If (Trim(sEquipo) <> "") Begin
+39845>>>                If (sClase = "otro") Begin
+39847>>>                    Move (Uppercase(Left(Trim(sEquipo), 1))) to sMarca
+39848>>>                End
+39848>>>>
+39848>>>                Else Begin
+39849>>>                    Move (Uppercase(sClase)) to sMarca
+39850>>>                End
+39850>>>>
 39850>>>            End
 39850>>>>
-39850>>>            Move (sHtml + '</div></div>') to sHtml
+39850>>>
+39850>>>            Move iID to sID
 39851>>>
-39851>>>            // Dorsal grande con las iniciales del club de fondo
-39851>>>            Move (sHtml + '<div class="CromoDorsal">' + ;                  '<span class="CromoMarca">' + sMarca + '</span>' + ;                  '<span class="CromoNumero"><small>#</small>' + sID + '</span>' + ;                  '</div></div>') to sHtml
-39852>>>        End
-39852>>>>
+39851>>>            // Franja + nombre
+39851>>>            Move ('<div class="Cromo"><div class="CromoFranja ' + sClase + '"></div>' + ;                  '<div class="CromoInfo">' + ;                  '<div class="CromoNombre">' + htmlEncode(Trim(sNombre) + " " + Trim(sApellido)) + '</div>' + ;                  '<div class="CromoDatos">') to sHtml
 39852>>>
-39852>>>        Send UpdateHTML of oCabecera sHtml
-39853>>>    End_Procedure
-39854>>>
-39854>>>    Procedure SetActionButtons
-39857>>>        tWebNavigateData NavigateData
-39857>>>        tWebNavigateData NavigateData
-39857>>>        Boolean bHasRecord
-39857>>>        Handle hoDD
-39857>>>
-39857>>>        Get Server to hoDD
-39858>>>        Get GetNavigateData to NavigateData
-39859>>>        Get HasRecord of hoDD to bHasRecord
+39852>>>            // Datos con su etiqueta encima
+39852>>>            Move (sHtml + '<div class="CromoDato"><div class="CromoEtiqueta">Nacionalidad</div>' + BanderaHtml(sNac) + '</div>') to sHtml
+39853>>>            Move (sHtml + '<div class="CromoDato"><div class="CromoEtiqueta">Equipo</div>' + EquipoHtml(sEquipo) + '</div>') to sHtml
+39854>>>            Move (sHtml + '<div class="CromoDato"><div class="CromoEtiqueta">Liga</div>' + LigaHtml(sPais, sLiga) + '</div>') to sHtml
+39855>>>            If (iEquipoID <> 0) Begin
+39857>>>                Move (sHtml + '<div class="CromoDato"><div class="CromoEtiqueta">Entrenador</div>' + EntrenadorHtml(iEquipoID) + '</div>') to sHtml
+39858>>>            End
+39858>>>>
+39858>>>            Move (sHtml + '</div></div>') to sHtml
+39859>>>
+39859>>>            // Dorsal grande con las iniciales del club de fondo
+39859>>>            Move (sHtml + '<div class="CromoDorsal">' + ;                  '<span class="CromoMarca">' + sMarca + '</span>' + ;                  '<span class="CromoNumero"><small>#</small>' + sID + '</span>' + ;                  '</div></div>') to sHtml
+39860>>>        End
+39860>>>>
 39860>>>
-39860>>>        // let's hide all buttons and then Show the ones we want
-39860>>>        WebSet pbRender of oEditBtn to False
-39861>>>        WebSet pbRender of oSaveBtn to False
-39862>>>        WebSet pbRender of oCancelChangesBtn to False
-39863>>>        WebSet pbRender of oDeleteBtn to False
-39864>>>
-39864>>>        // El boton "Ver posiciones" solo se muestra si hay un jugador cargado
-39864>>>        WebSet pbRender of oVerPosicionesBtn to bHasRecord
+39860>>>        Send UpdateHTML of oCabecera sHtml
+39861>>>    End_Procedure
+39862>>>
+39862>>>    Procedure SetActionButtons
+39865>>>        tWebNavigateData NavigateData
+39865>>>        tWebNavigateData NavigateData
+39865>>>        Boolean bHasRecord
+39865>>>        Handle hoDD
 39865>>>
-39865>>>        If (NavigateData.bReadOnly) Begin
-39867>>>            WebSet pbRender of oEditBtn to True
-39868>>>        End
-39868>>>>
-39868>>>        Else Begin
-39869>>>            WebSet pbRender of oSaveBtn to True
-39870>>>            WebSet pbRender of oCancelChangesBtn to True
-39871>>>            WebSet pbRender of oDeleteBtn to bHasRecord
-39872>>>        End
-39872>>>>
-39872>>>    End_Procedure
+39865>>>        Get Server to hoDD
+39866>>>        Get GetNavigateData to NavigateData
+39867>>>        Get HasRecord of hoDD to bHasRecord
+39868>>>
+39868>>>        // let's hide all buttons and then Show the ones we want
+39868>>>        WebSet pbRender of oEditBtn to False
+39869>>>        WebSet pbRender of oSaveBtn to False
+39870>>>        WebSet pbRender of oCancelChangesBtn to False
+39871>>>        WebSet pbRender of oDeleteBtn to False
+39872>>>
+39872>>>        // El boton "Ver posiciones" solo se muestra si hay un jugador cargado
+39872>>>        WebSet pbRender of oVerPosicionesBtn to bHasRecord
 39873>>>
-39873>>>    Procedure OnViewSaved Handle hoServer Boolean bChanged
-39876>>>        // Close after save
-39876>>>        Send NavigateClose Self
-39877>>>    End_Procedure
-39878>>>
-39878>>>    // this will close the view after a delete
-39878>>>    Procedure OnViewDeleted Handle hoDDO
-39881>>>        Send NavigateClose Self
-39882>>>    End_Procedure
-39883>>>
-39883>>>    Procedure OnNavigateForward tWebNavigateData NavigateData Integer hoInvokingView Integer hoInvokingObject
-39886>>>        Case Begin
-39886>>>            Case (NavigateData.eNavigateType = nfFromMain)
-39888>>>                // If from main, this is a propbably a main file Select to Zoom.
-39888>>>                Case Break
-39889>>>
-39889>>>            Case (NavigateData.eNavigateType = nfFromParent)
-39892>>>                // If from parent, this is a constrained drill down.
-39892>>>                Case Break
-39893>>>
-39893>>>            Case (NavigateData.eNavigateType = nfFromChild)
-39896>>>                // If from child, this is a probably a parent Zoom from a Zoom.
+39873>>>        If (NavigateData.bReadOnly) Begin
+39875>>>            WebSet pbRender of oEditBtn to True
+39876>>>        End
+39876>>>>
+39876>>>        Else Begin
+39877>>>            WebSet pbRender of oSaveBtn to True
+39878>>>            WebSet pbRender of oCancelChangesBtn to True
+39879>>>            WebSet pbRender of oDeleteBtn to bHasRecord
+39880>>>        End
+39880>>>>
+39880>>>    End_Procedure
+39881>>>
+39881>>>    Procedure OnViewSaved Handle hoServer Boolean bChanged
+39884>>>        // Close after save
+39884>>>        Send NavigateClose Self
+39885>>>    End_Procedure
+39886>>>
+39886>>>    // this will close the view after a delete
+39886>>>    Procedure OnViewDeleted Handle hoDDO
+39889>>>        Send NavigateClose Self
+39890>>>    End_Procedure
+39891>>>
+39891>>>    Procedure OnNavigateForward tWebNavigateData NavigateData Integer hoInvokingView Integer hoInvokingObject
+39894>>>        Case Begin
+39894>>>            Case (NavigateData.eNavigateType = nfFromMain)
+39896>>>                // If from main, this is a propbably a main file Select to Zoom.
 39896>>>                Case Break
 39897>>>
-39897>>>            Case Else // must be nfUndefined
-39897>>>
-39897>>>        Case End
-39897>>>
-39897>>>        Send SetActionButtons
-39898>>>        // Sprint 3: dibujar el cromo al abrir la ficha
-39898>>>        Send ActualizarCabecera
-39899>>>
-39899>>>    End_Procedure
-39900>>>
-39900>>>End_Object
-39901>    Use SelectJugador.wo
+39897>>>            Case (NavigateData.eNavigateType = nfFromParent)
+39900>>>                // If from parent, this is a constrained drill down.
+39900>>>                Case Break
+39901>>>
+39901>>>            Case (NavigateData.eNavigateType = nfFromChild)
+39904>>>                // If from child, this is a probably a parent Zoom from a Zoom.
+39904>>>                Case Break
+39905>>>
+39905>>>            Case Else // must be nfUndefined
+39905>>>
+39905>>>        Case End
+39905>>>
+39905>>>        Send SetActionButtons
+39906>>>        // Sprint 3: dibujar el cromo al abrir la ficha
+39906>>>        Send ActualizarCabecera
+39907>>>
+39907>>>    End_Procedure
+39908>>>
+39908>>>End_Object
+39909>    Use SelectJugador.wo
 Including file: SelectJugador.wo    (C:\DataFlexProjects\FutbolWebApp\AppSrc\SelectJugador.wo)
-39901>>>// C:\DataFlexProjects\FutbolWebApp\AppSrc\SelectJugador.wo
-39901>>>// Jugador
-39901>>>//
-39901>>>
-39901>>>Use cWebView.pkg
-39901>>>Use cWebList.pkg
-39901>>>Use cWebMenuGroup.pkg
-39901>>>Use cWebMenuItem.pkg
-39901>>>Use cWebColumnButton.pkg
-39901>>>Use cWebColumn.pkg
-39901>>>Use ZoomJugador.wo
-39901>>>Use Banderas.pkg
-39901>>>
-39901>>>Use cligaDataDictionary.dd
-39901>>>Use cequipoDataDictionary.dd
-39901>>>Use cjugadorDataDictionary.dd
-39901>>>
-39901>>>Object oSelectJugador is a cWebView
-39903>>>    Set psCaption to "Jugador"
-39904>>>    Set peWebViewStyle to wvsDrilldown
-39905>>>    Set peViewType to vtSelect
-39906>>>    Set piColumnCount to 12
-39907>>>    Set pbShowCaption to False
-39908>>>    Set piMaxWidth to 1024
+39909>>>// C:\DataFlexProjects\FutbolWebApp\AppSrc\SelectJugador.wo
+39909>>>// Jugador
+39909>>>//
 39909>>>
-39909>>>    Object oliga_DD is a cligaDataDictionary
-39911>>>    End_Object 
-39912>>>
-39912>>>    Object oequipo_DD is a cequipoDataDictionary
-39914>>>        Set DDO_Server to oliga_DD
-39915>>>    End_Object 
-39916>>>
-39916>>>    Object ojugador_DD is a cjugadorDataDictionary
-39918>>>        Set DDO_Server to oequipo_DD
+39909>>>Use cWebView.pkg
+39909>>>Use cWebList.pkg
+39909>>>Use cWebMenuGroup.pkg
+39909>>>Use cWebMenuItem.pkg
+39909>>>Use cWebColumnButton.pkg
+39909>>>Use cWebColumn.pkg
+39909>>>Use ZoomJugador.wo
+39909>>>Use Banderas.pkg
+39909>>>
+39909>>>Use cligaDataDictionary.dd
+39909>>>Use cequipoDataDictionary.dd
+39909>>>Use cjugadorDataDictionary.dd
+39909>>>
+39909>>>Object oSelectJugador is a cWebView
+39911>>>    Set psCaption to "Jugador"
+39912>>>    Set peWebViewStyle to wvsDrilldown
+39913>>>    Set peViewType to vtSelect
+39914>>>    Set piColumnCount to 12
+39915>>>    Set pbShowCaption to False
+39916>>>    Set piMaxWidth to 1024
+39917>>>
+39917>>>    Object oliga_DD is a cligaDataDictionary
 39919>>>    End_Object 
 39920>>>
-39920>>>    Set Main_DD to ojugador_DD
-39921>>>    Set Server  to ojugador_DD
-39922>>>
-39922>>>
-39922>>>    Object oList is a cWebList
-39924>>>        Set piColumnSpan to 0
-39925>>>        Set psCSSClass to "MobileList"
-39926>>>        Set pbServerOnRowClick to True
-39927>>>        Set pbFillHeight to True
-39928>>>        // Sprint 3: cabecera con los titulos de las columnas (estilo marcador en el CSS)
-39928>>>        Set pbShowHeader to True
-39929>>>        Set piSortColumn to 0
+39920>>>    Object oequipo_DD is a cequipoDataDictionary
+39922>>>        Set DDO_Server to oliga_DD
+39923>>>    End_Object 
+39924>>>
+39924>>>    Object ojugador_DD is a cjugadorDataDictionary
+39926>>>        Set DDO_Server to oequipo_DD
+39927>>>    End_Object 
+39928>>>
+39928>>>    Set Main_DD to ojugador_DD
+39929>>>    Set Server  to ojugador_DD
 39930>>>
-39930>>>        Object ojugadorID is a cWebColumn
-39932>>>            Entry_Item jugador.ID
-39933>>>            Set psCaption to "ID"
-39934>>>            // Ancho suficiente para IDs de dos cifras
-39934>>>            Set piWidth to 120
-39935>>>        End_Object 
-39936>>>
-39936>>>        // Sprint 3: nombre completo con la franja de colores de su equipo
-39936>>>        Object ojugadorNombreCompleto is a cWebColumn
-39938>>>            Set psCaption to "Jugador"
-39939>>>            Set piWidth to 900
-39940>>>            Set pbEnabled to False
-39941>>>            Set pbAllowHtml to True
-39942>>>            Set pbValueAsTooltip to False
-39943>>>
-39943>>>            Procedure OnSetCalculatedValue String ByRef sValue
-39946>>>                Move (JugadorHtml(jugador.Nombre, jugador.Apellido, equipo.Nombre)) to sValue
-39947>>>            End_Procedure
-39948>>>        End_Object 
-39949>>>
-39949>>>        // Nacionalidad con bandera (columna calculada con HTML)
-39949>>>        Object ojugadorNacionalidad is a cWebColumn
-39951>>>            Set psCaption to "Nacionalidad"
-39952>>>            Set piWidth to 550
-39953>>>            Set pbEnabled to False
-39954>>>            Set pbAllowHtml to True
-39955>>>            Set pbValueAsTooltip to False
-39956>>>
-39956>>>            Procedure OnSetCalculatedValue String ByRef sValue
-39959>>>                Move (BanderaHtml(jugador.Nacionalidad)) to sValue
-39960>>>            End_Procedure
-39961>>>        End_Object 
-39962>>>
-39962>>>        // Equipo con insignia (columna calculada con HTML)
-39962>>>        Object oequipoNombre is a cWebColumn
-39964>>>            Set psCaption to "Equipo"
-39965>>>            Set piWidth to 850
-39966>>>            Set pbEnabled to False
-39967>>>            Set pbAllowHtml to True
-39968>>>            Set pbValueAsTooltip to False
-39969>>>
-39969>>>            Procedure OnSetCalculatedValue String ByRef sValue
-39972>>>                Move (EquipoHtml(equipo.Nombre)) to sValue
-39973>>>            End_Procedure
-39974>>>        End_Object 
-39975>>>
-39975>>>        // Sprint 3: liga con la bandera de su pais (la trae el relate equipo -> liga)
-39975>>>        Object oligaNombre is a cWebColumn
-39977>>>            Set psCaption to "Liga"
-39978>>>            Set piWidth to 700
-39979>>>            Set pbEnabled to False
-39980>>>            Set pbAllowHtml to True
-39981>>>            Set pbValueAsTooltip to False
-39982>>>
-39982>>>            Procedure OnSetCalculatedValue String ByRef sValue
-39985>>>                Move (LigaHtml(liga.Pais, liga.Nombre)) to sValue
-39986>>>            End_Procedure
-39987>>>        End_Object 
-39988>>>
-39988>>>        // Sprint 3: entrenador del equipo del jugador (busqueda por EquipoID)
-39988>>>        Object oEntrenador is a cWebColumn
-39990>>>            Set psCaption to "Entrenador"
-39991>>>            Set piWidth to 800
-39992>>>            Set pbEnabled to False
-39993>>>            Set pbAllowHtml to True
-39994>>>            Set pbValueAsTooltip to False
-39995>>>
-39995>>>            Procedure OnSetCalculatedValue String ByRef sValue
-39998>>>                Move (EntrenadorHtml(equipo.ID)) to sValue
-39999>>>            End_Procedure
-40000>>>        End_Object 
-40001>>>
-40001>>>        Object oDetailButton is a cWebColumnButton
-40003>>>            Set psCaption to ""
-40004>>>            Set piWidth to 45
-40005>>>            Set pbFixedWidth to True
-40006>>>            Set pbResizable to False
-40007>>>            Set piListRowSpan to 1
-40008>>>            Set psBtnCssClass to "WebButtonIcon WebIcon_Info"
-40009>>>            Set peAlign to alignRight
-40010>>>
-40010>>>            WebRegisterPath ntNavigateForward oZoomJugador
-40016>>>
-40016>>>            Procedure OnClick
-40019>>>                Send NavigatePath
-40020>>>            End_Procedure
-40021>>>
-40021>>>        End_Object 
-40022>>>
-40022>>>        WebRegisterPath ntNavigateForward oZoomJugador
-40028>>>
-40028>>>        Procedure OnRowClick String sRowId
-40031>>>            tWebNavigateData NavigateData
-40031>>>            tWebNavigateData NavigateData
-40031>>>            Get GetNavigateData to NavigateData
-40032>>>
-40032>>>            Case Begin
-40032>>>                Case (NavigateData.eNavigateType = nfFromParent)
-40034>>>                    Send NavigateForward of oZoomJugador Self
-40035>>>                    Case Break
+39930>>>
+39930>>>    Object oList is a cWebList
+39932>>>        Set piColumnSpan to 0
+39933>>>        Set psCSSClass to "MobileList"
+39934>>>        Set pbServerOnRowClick to True
+39935>>>        Set pbFillHeight to True
+39936>>>        // Sprint 3: cabecera con los titulos de las columnas (estilo marcador en el CSS)
+39936>>>        Set pbShowHeader to True
+39937>>>        Set piSortColumn to 0
+39938>>>
+39938>>>        Object ojugadorID is a cWebColumn
+39940>>>            Entry_Item jugador.ID
+39941>>>            Set psCaption to "ID"
+39942>>>            // Ancho suficiente para IDs de dos cifras
+39942>>>            Set piWidth to 120
+39943>>>        End_Object 
+39944>>>
+39944>>>        // Sprint 3: nombre completo con la franja de colores de su equipo
+39944>>>        Object ojugadorNombreCompleto is a cWebColumn
+39946>>>            Set psCaption to "Jugador"
+39947>>>            Set piWidth to 900
+39948>>>            Set pbEnabled to False
+39949>>>            Set pbAllowHtml to True
+39950>>>            Set pbValueAsTooltip to False
+39951>>>
+39951>>>            Procedure OnSetCalculatedValue String ByRef sValue
+39954>>>                Move (JugadorHtml(jugador.Nombre, jugador.Apellido, equipo.Nombre)) to sValue
+39955>>>            End_Procedure
+39956>>>        End_Object 
+39957>>>
+39957>>>        // Nacionalidad con bandera (columna calculada con HTML)
+39957>>>        Object ojugadorNacionalidad is a cWebColumn
+39959>>>            Set psCaption to "Nacionalidad"
+39960>>>            Set piWidth to 550
+39961>>>            Set pbEnabled to False
+39962>>>            Set pbAllowHtml to True
+39963>>>            Set pbValueAsTooltip to False
+39964>>>
+39964>>>            Procedure OnSetCalculatedValue String ByRef sValue
+39967>>>                Move (BanderaHtml(jugador.Nacionalidad)) to sValue
+39968>>>            End_Procedure
+39969>>>        End_Object 
+39970>>>
+39970>>>        // Equipo con insignia (columna calculada con HTML)
+39970>>>        Object oequipoNombre is a cWebColumn
+39972>>>            Set psCaption to "Equipo"
+39973>>>            Set piWidth to 850
+39974>>>            Set pbEnabled to False
+39975>>>            Set pbAllowHtml to True
+39976>>>            Set pbValueAsTooltip to False
+39977>>>
+39977>>>            Procedure OnSetCalculatedValue String ByRef sValue
+39980>>>                Move (EquipoHtml(equipo.Nombre)) to sValue
+39981>>>            End_Procedure
+39982>>>        End_Object 
+39983>>>
+39983>>>        // Sprint 3: liga con la bandera de su pais (la trae el relate equipo -> liga)
+39983>>>        Object oligaNombre is a cWebColumn
+39985>>>            Set psCaption to "Liga"
+39986>>>            Set piWidth to 700
+39987>>>            Set pbEnabled to False
+39988>>>            Set pbAllowHtml to True
+39989>>>            Set pbValueAsTooltip to False
+39990>>>
+39990>>>            Procedure OnSetCalculatedValue String ByRef sValue
+39993>>>                Move (LigaHtml(liga.Pais, liga.Nombre)) to sValue
+39994>>>            End_Procedure
+39995>>>        End_Object 
+39996>>>
+39996>>>        // Sprint 3: entrenador del equipo del jugador (busqueda por EquipoID)
+39996>>>        Object oEntrenador is a cWebColumn
+39998>>>            Set psCaption to "Entrenador"
+39999>>>            Set piWidth to 800
+40000>>>            Set pbEnabled to False
+40001>>>            Set pbAllowHtml to True
+40002>>>            Set pbValueAsTooltip to False
+40003>>>
+40003>>>            Procedure OnSetCalculatedValue String ByRef sValue
+40006>>>                Move (EntrenadorHtml(equipo.ID)) to sValue
+40007>>>            End_Procedure
+40008>>>        End_Object 
+40009>>>
+40009>>>        Object oDetailButton is a cWebColumnButton
+40011>>>            Set psCaption to ""
+40012>>>            Set piWidth to 45
+40013>>>            Set pbFixedWidth to True
+40014>>>            Set pbResizable to False
+40015>>>            Set piListRowSpan to 1
+40016>>>            Set psBtnCssClass to "WebButtonIcon WebIcon_Info"
+40017>>>            Set peAlign to alignRight
+40018>>>
+40018>>>            WebRegisterPath ntNavigateForward oZoomJugador
+40024>>>
+40024>>>            Procedure OnClick
+40027>>>                Send NavigatePath
+40028>>>            End_Procedure
+40029>>>
+40029>>>        End_Object 
+40030>>>
+40030>>>        WebRegisterPath ntNavigateForward oZoomJugador
 40036>>>
-40036>>>                Case (NavigateData.eNavigateType = nfFromChild)
-40039>>>                    Send NavigateClose Self
-40040>>>                    Case Break
-40041>>>
-40041>>>                Case (NavigateData.eNavigateType = nfFromMain)
-40044>>>                    Send NavigateClose Self
-40045>>>                    Case Break
-40046>>>
-40046>>>                Case Else // must be nfUndefined
-40046>>>                    Send NavigateForward of oZoomJugador Self
-40047>>>
-40047>>>            Case End
-40047>>>        End_Procedure
-40048>>>
-40048>>>    End_Object 
+40036>>>        Procedure OnRowClick String sRowId
+40039>>>            tWebNavigateData NavigateData
+40039>>>            tWebNavigateData NavigateData
+40039>>>            Get GetNavigateData to NavigateData
+40040>>>
+40040>>>            Case Begin
+40040>>>                Case (NavigateData.eNavigateType = nfFromParent)
+40042>>>                    Send NavigateForward of oZoomJugador Self
+40043>>>                    Case Break
+40044>>>
+40044>>>                Case (NavigateData.eNavigateType = nfFromChild)
+40047>>>                    Send NavigateClose Self
+40048>>>                    Case Break
 40049>>>
-40049>>>    // Sprint 3: textos de los botones en espanol (misma posicion que antes)
-40049>>>    Object oActionGroup is a cWebMenuGroup
-40051>>>
-40051>>>        Object oSearch is a cWebMenuItem
-40053>>>            Set psCSSClass to "WebPromptMenuItem"
-40054>>>            Set psCaption to "Buscar"
+40049>>>                Case (NavigateData.eNavigateType = nfFromMain)
+40052>>>                    Send NavigateClose Self
+40053>>>                    Case Break
+40054>>>
+40054>>>                Case Else // must be nfUndefined
+40054>>>                    Send NavigateForward of oZoomJugador Self
 40055>>>
-40055>>>            Procedure OnClick
-40058>>>                Send Search of oList
-40059>>>            End_Procedure
-40060>>>
-40060>>>        End_Object 
-40061>>>
-40061>>>        Object oNewButton is a cWebMenuItem
-40063>>>            Set psCSSClass to "WebClearMenuItem"
-40064>>>            Set psCaption to "Nuevo"
-40065>>>
-40065>>>            WebRegisterPath ntNavigateForward oZoomJugador
-40071>>>
-40071>>>            Procedure OnClick
-40074>>>                Send NavigatePath
-40075>>>            End_Procedure
-40076>>>
-40076>>>            Procedure OnGetNavigateForwardData tWebNavigateData ByRef NavigateData Handle hoToView
-40079>>>                Move True to NavigateData.bNewRecord
-40080>>>            End_Procedure
-40081>>>
-40081>>>        End_Object 
-40082>>>    End_Object 
-40083>>>
-40083>>>    Procedure OnNavigateForward tWebNavigateData NavigateData Integer hoInvokingView Integer hoInvokingObject
-40086>>>        WebSet pbRender of oNewButton to True
-40087>>>        WebSet pbRender of oDetailButton to True
-40088>>>
-40088>>>        Case Begin
-40088>>>            Case (NavigateData.eNavigateType = nfFromParent)
-40090>>>                // If from parent, this is a constrained drill down
-40090>>>                // If Row select does main-zoom we don't need this
-40090>>>                WebSet pbRender of oDetailButton to False
-40091>>>                Case Break
-40092>>>
-40092>>>            Case (NavigateData.eNavigateType = nfFromChild)
-40095>>>                // If from child, this is a probably a parent lookup from a Zoom
-40095>>>                Case Break
+40055>>>            Case End
+40055>>>        End_Procedure
+40056>>>
+40056>>>    End_Object 
+40057>>>
+40057>>>    // Sprint 3: textos de los botones en espanol (misma posicion que antes)
+40057>>>    Object oActionGroup is a cWebMenuGroup
+40059>>>
+40059>>>        Object oSearch is a cWebMenuItem
+40061>>>            Set psCSSClass to "WebPromptMenuItem"
+40062>>>            Set psCaption to "Buscar"
+40063>>>
+40063>>>            Procedure OnClick
+40066>>>                Send Search of oList
+40067>>>            End_Procedure
+40068>>>
+40068>>>        End_Object 
+40069>>>
+40069>>>        Object oNewButton is a cWebMenuItem
+40071>>>            Set psCSSClass to "WebClearMenuItem"
+40072>>>            Set psCaption to "Nuevo"
+40073>>>
+40073>>>            WebRegisterPath ntNavigateForward oZoomJugador
+40079>>>
+40079>>>            Procedure OnClick
+40082>>>                Send NavigatePath
+40083>>>            End_Procedure
+40084>>>
+40084>>>            Procedure OnGetNavigateForwardData tWebNavigateData ByRef NavigateData Handle hoToView
+40087>>>                Move True to NavigateData.bNewRecord
+40088>>>            End_Procedure
+40089>>>
+40089>>>        End_Object 
+40090>>>    End_Object 
+40091>>>
+40091>>>    Procedure OnNavigateForward tWebNavigateData NavigateData Integer hoInvokingView Integer hoInvokingObject
+40094>>>        WebSet pbRender of oNewButton to True
+40095>>>        WebSet pbRender of oDetailButton to True
 40096>>>
-40096>>>            Case (NavigateData.eNavigateType = nfFromMain)
-40099>>>                // If from main, this is a probably a main-file lookup from a Zoom
-40099>>>                WebSet pbRender of oDetailButton to False
-40100>>>                Case Break
-40101>>>
-40101>>>            Case Else // must be nfUndefined
-40101>>>                // This may be the start of a drilldown query or this may be used for some kind of custom query.
-40101>>>                // If Row select does main-zoom we don't need this
-40101>>>                WebSet pbRender of oDetailButton to False
-40102>>>
-40102>>>        Case End
-40102>>>
-40102>>>    End_Procedure
-40103>>>
-40103>>>
-40103>>>End_Object
-40104>    Set phoDefaultView to oDashboard
-40105>
-40105>End_Object
-40106>
-40106>Send StartWebApp of oWebApp
-40107>
+40096>>>        Case Begin
+40096>>>            Case (NavigateData.eNavigateType = nfFromParent)
+40098>>>                // If from parent, this is a constrained drill down
+40098>>>                // If Row select does main-zoom we don't need this
+40098>>>                WebSet pbRender of oDetailButton to False
+40099>>>                Case Break
+40100>>>
+40100>>>            Case (NavigateData.eNavigateType = nfFromChild)
+40103>>>                // If from child, this is a probably a parent lookup from a Zoom
+40103>>>                Case Break
+40104>>>
+40104>>>            Case (NavigateData.eNavigateType = nfFromMain)
+40107>>>                // If from main, this is a probably a main-file lookup from a Zoom
+40107>>>                WebSet pbRender of oDetailButton to False
+40108>>>                Case Break
+40109>>>
+40109>>>            Case Else // must be nfUndefined
+40109>>>                // This may be the start of a drilldown query or this may be used for some kind of custom query.
+40109>>>                // If Row select does main-zoom we don't need this
+40109>>>                WebSet pbRender of oDetailButton to False
+40110>>>
+40110>>>        Case End
+40110>>>
+40110>>>    End_Procedure
+40111>>>
+40111>>>
+40111>>>End_Object
+40112>    Set phoDefaultView to oDashboard
+40113>
+40113>End_Object
+40114>
+40114>Send StartWebApp of oWebApp
+40115>
 Summary
-Memory Available: 3950252032
+Memory Available: 3738492928
 Total Warnings : 0
 Total Errors   : 0
 Total Symbols  : 25865
 Total Resources: 0
-Total Commands : 40106
+Total Commands : 40114
 Total Windows  : 0
 Total Pages    : 0
-Static Data    : 499183
-Message area   : 268616
-Total Blocks   : 17675
+Static Data    : 499307
+Message area   : 268730
+Total Blocks   : 17678
