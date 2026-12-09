@@ -23,7 +23,9 @@ Class cequipoDataDictionary is a DataDictionary
 
         Set Key_Field_State Field equipo.ID to True
 
-        Set Field_Option Field equipo.Nombre DD_DISPLAYONLY to True
+        // Sprint 4: Nombre solo se puede escribir al crear el equipo
+        // (proteccion de campo clave: no se puede cambiar en un registro existente)
+        Set Key_Field_State Field equipo.Nombre to True
         Set Field_Option Field equipo.Nombre DD_REQUIRED to True
         Set Field_Option Field equipo.LigaID DD_REQUIRED to True
 
