@@ -1,5 +1,5 @@
 Compiling Program: C:\DataFlexProjects\FutbolWebApp\AppSrc\WebApp.src
-Memory Available: 4115476480
+Memory Available: 3995283456
 1>Use AllWebAppClasses.pkg
 Using pre-compiled package ALLWEBAPPCLASSES.PKG
 Including file: AllWebAppClasses.x64.pkd    (C:\Program Files\DataFlex 25.0\Pkg\AllWebAppClasses.x64.pkd)
@@ -2094,7 +2094,9 @@ Including file: jugadorposicion.fd    (C:\DataFlexProjects\FutbolWebApp\DDSrc\ju
 37916>>>>>
 37916>>>>>        Set Key_Field_State Field posicion.ID to True
 37917>>>>>
-37917>>>>>        Set Field_Option Field posicion.Nombre DD_DISPLAYONLY to True
+37917>>>>>        // Sprint 4: Nombre solo se puede escribir al crear la posicion
+37917>>>>>        // (proteccion de campo clave: no se puede cambiar en un registro existente)
+37917>>>>>        Set Key_Field_State Field posicion.Nombre to True
 37918>>>>>        Set Field_Option Field posicion.Nombre DD_REQUIRED to True
 37919>>>>>
 37919>>>>>    End_Procedure
@@ -2531,7 +2533,9 @@ Including file: cligaDataDictionary.dd    (C:\DataFlexProjects\FutbolWebApp\DDSr
 38262>>>>>
 38262>>>>>        Set Key_Field_State Field liga.ID to True
 38263>>>>>
-38263>>>>>        Set Field_Option Field liga.Nombre DD_DISPLAYONLY to True
+38263>>>>>        // Sprint 4: Nombre solo se puede escribir al crear la liga
+38263>>>>>        // (proteccion de campo clave: no se puede cambiar en un registro existente)
+38263>>>>>        Set Key_Field_State Field liga.Nombre to True
 38264>>>>>        Set Field_Option Field liga.Nombre DD_REQUIRED to True
 38265>>>>>        Set Field_Option Field liga.Pais DD_REQUIRED to True
 38266>>>>>        Set Field_Option Field liga.EquiposMax DD_REQUIRED to True
@@ -2566,7 +2570,9 @@ Including file: cequipoDataDictionary.dd    (C:\DataFlexProjects\FutbolWebApp\DD
 38290>>>>>
 38290>>>>>        Set Key_Field_State Field equipo.ID to True
 38291>>>>>
-38291>>>>>        Set Field_Option Field equipo.Nombre DD_DISPLAYONLY to True
+38291>>>>>        // Sprint 4: Nombre solo se puede escribir al crear el equipo
+38291>>>>>        // (proteccion de campo clave: no se puede cambiar en un registro existente)
+38291>>>>>        Set Key_Field_State Field equipo.Nombre to True
 38292>>>>>        Set Field_Option Field equipo.Nombre DD_REQUIRED to True
 38293>>>>>        Set Field_Option Field equipo.LigaID DD_REQUIRED to True
 38294>>>>>
@@ -3586,9 +3592,11 @@ Including file: centrenadorDataDictionary.dd    (C:\DataFlexProjects\FutbolWebAp
 39129>>>>>
 39129>>>>>        Set Key_Field_State Field entrenador.ID to True
 39130>>>>>
-39130>>>>>        Set Field_Option Field entrenador.Nombre DD_DISPLAYONLY to True
+39130>>>>>        // Sprint 4: Nombre y Apellido solo se pueden escribir al crear el entrenador
+39130>>>>>        // (proteccion de campo clave: no se pueden cambiar en un registro existente)
+39130>>>>>        Set Key_Field_State Field entrenador.Nombre to True
 39131>>>>>        Set Field_Option Field entrenador.Nombre DD_REQUIRED to True
-39132>>>>>        Set Field_Option Field entrenador.Apellido DD_DISPLAYONLY to True
+39132>>>>>        Set Key_Field_State Field entrenador.Apellido to True
 39133>>>>>        Set Field_Option Field entrenador.Apellido DD_REQUIRED to True
 39134>>>>>
 39134>>>>>        // Sprint 4: la nacionalidad solo admite los codigos de CodeMast (NACION)
@@ -4176,9 +4184,11 @@ Including file: cjugadorDataDictionary.dd    (C:\DataFlexProjects\FutbolWebApp\D
 39621>>>>>
 39621>>>>>        Set Key_Field_State Field jugador.ID to True
 39622>>>>>
-39622>>>>>        Set Field_Option Field jugador.Nombre DD_DISPLAYONLY to True
+39622>>>>>        // Sprint 4: Nombre y Apellido solo se pueden escribir al crear el jugador
+39622>>>>>        // (proteccion de campo clave: no se pueden cambiar en un registro existente)
+39622>>>>>        Set Key_Field_State Field jugador.Nombre to True
 39623>>>>>        Set Field_Option Field jugador.Nombre DD_REQUIRED to True
-39624>>>>>        Set Field_Option Field jugador.Apellido DD_DISPLAYONLY to True
+39624>>>>>        Set Key_Field_State Field jugador.Apellido to True
 39625>>>>>        Set Field_Option Field jugador.Apellido DD_REQUIRED to True
 39626>>>>>
 39626>>>>>        // Sprint 4: la nacionalidad solo admite los codigos de CodeMast (NACION)
@@ -4731,7 +4741,7 @@ Including file: SelectJugador.wo    (C:\DataFlexProjects\FutbolWebApp\AppSrc\Sel
 40106>Send StartWebApp of oWebApp
 40107>
 Summary
-Memory Available: 4109225984
+Memory Available: 3950252032
 Total Warnings : 0
 Total Errors   : 0
 Total Symbols  : 25865
@@ -4740,5 +4750,5 @@ Total Commands : 40106
 Total Windows  : 0
 Total Pages    : 0
 Static Data    : 499183
-Message area   : 268658
+Message area   : 268616
 Total Blocks   : 17675
