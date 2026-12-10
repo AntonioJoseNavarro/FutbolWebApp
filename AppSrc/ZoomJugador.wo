@@ -16,6 +16,8 @@ Use cWebColumn.pkg
 Use SelectEquipo.wo
 // Vista a la que navega el boton "Ver posiciones" (Sprint 2 - Punto 4)
 Use SelectPosicion.wo
+// Sprint 5: vista a la que navega el boton "Editar Posiciones"
+Use SelectJugadorPosicion.wo
 // Funciones HTML (banderas, insignias, liga, entrenador)
 Use Banderas.pkg
 
@@ -186,6 +188,22 @@ Object oZoomJugador is a cWebView
             Set psCSSClass to "TituloSeccion"
         End_Object
 
+        // Sprint 5: boton que abre la vista para asignar y quitar posiciones.
+        // jugadorposicion es hija de jugador, asi que la navegacion es
+        // desde el padre (nfFromParent) y la vista llega acotada al jugador.
+        Object oEditarPosicionesBtn is a cWebButton
+            Set psCaption to "Editar Posiciones"
+            Set piColumnSpan to 4
+            Set piColumnIndex to 0
+            Set psCSSClass to "BotonFutbol"
+
+            WebRegisterPath ntNavigateForward oSelectJugadorPosicion
+
+            Procedure OnClick
+                Send NavigatePath
+            End_Procedure
+        End_Object
+
         // Sprint 5: lista con las posiciones de este jugador.
         // La alimenta ojugadorposicion_DD, acotado al jugador cargado;
         // el nombre de la posicion lo trae el relate jugadorposicion -> posicion.
@@ -329,6 +347,8 @@ Object oZoomJugador is a cWebView
 
         // El boton "Ver posiciones" solo se muestra si hay un jugador cargado
         WebSet pbRender of oVerPosicionesBtn to bHasRecord
+        // Sprint 5: "Editar Posiciones" igual, solo con un jugador cargado
+        WebSet pbRender of oEditarPosicionesBtn to bHasRecord
 
         If (NavigateData.bReadOnly) Begin
             WebSet pbRender of oEditBtn to True
