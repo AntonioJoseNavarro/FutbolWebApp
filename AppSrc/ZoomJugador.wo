@@ -10,6 +10,9 @@ Use cWebForm.pkg
 Use cWebCombo.pkg
 Use cWebButton.pkg
 Use cWebHtmlBox.pkg
+Use cWebLabel.pkg
+Use cWebList.pkg
+Use cWebColumn.pkg
 Use SelectEquipo.wo
 // Vista a la que navega el boton "Ver posiciones" (Sprint 2 - Punto 4)
 Use SelectPosicion.wo
@@ -74,6 +77,10 @@ Object oZoomJugador is a cWebView
     Object ojugadorposicion_DD is a cjugadorposicionDataDictionary
         Set DDO_Server to ojugador_DD
         Set DDO_Server to oposicion_DD
+        // Sprint 5: solo las posiciones del jugador cargado, ordenadas
+        // por el indice 2 (uqJugadorPosicion: JugadorID + PosicionID)
+        Set Constrain_File to jugador.File_Number
+        Set Ordering to 2
     End_Object
 
     Set Main_DD to ojugador_DD
@@ -169,6 +176,31 @@ Object oZoomJugador is a cWebView
             Procedure OnClick
                 Send NavigatePath
             End_Procedure
+        End_Object
+
+        // Sprint 5: apartado con las posiciones del jugador
+        Object oPosicionesLabel is a cWebLabel
+            Set psCaption to "Posiciones"
+            Set piColumnSpan to 0
+            // Mismo estilo que "Equipos de esta liga" en ZoomLiga (application.css)
+            Set psCSSClass to "TituloSeccion"
+        End_Object
+
+        // Sprint 5: lista con las posiciones de este jugador.
+        // La alimenta ojugadorposicion_DD, acotado al jugador cargado;
+        // el nombre de la posicion lo trae el relate jugadorposicion -> posicion.
+        Object oPosicionesList is a cWebList
+            Set Server to ojugadorposicion_DD
+            Set piColumnSpan to 0
+            Set psCSSClass to "MobileList"
+            Set pbShowHeader to False
+            Set piHeight to 200
+
+            Object oposicionNombre is a cWebColumn
+                Entry_Item posicion.Nombre
+                Set psCaption to "Posicion"
+                Set piWidth to 900
+            End_Object
         End_Object
     End_Object 
 
