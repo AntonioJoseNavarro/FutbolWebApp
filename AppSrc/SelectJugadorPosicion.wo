@@ -3,6 +3,7 @@
 //
 // Sprint 5: asignar y quitar posiciones a un jugador.
 // Se abre desde ZoomJugador (boton "Editar Posiciones").
+// Sprint 5 (segunda parte): tambien se puede arrastrar entre las listas.
 
 Use cWebView.pkg
 Use cWebList.pkg
@@ -10,6 +11,8 @@ Use cWebColumn.pkg
 Use cWebButton.pkg
 Use cWebLabel.pkg
 Use cWebHtmlBox.pkg
+// Sprint 5 (segunda parte): arrastrar y soltar (drag and drop)
+Use cWebDragDropHelper.pkg
 // Funciones HTML del cromo (ClaseEquipo, EquipoHtml)
 Use Banderas.pkg
 
@@ -167,6 +170,48 @@ Object oSelectJugadorPosicion is a cWebView
 
             Send Request_Delete of ojugadorposicion_DD
             Send RefreshListFromDD of oPosicionesJugadorList
+        End_Procedure
+    End_Object
+
+    // ---------- Sprint 5 (segunda parte): drag and drop ----------
+    // Las dos listas son a la vez sitio de salida y de llegada.
+    // - De "Todas" a "Jugador": se anade la posicion (misma logica que oAnadirBtn).
+    // - De "Jugador" a "Todas": se quita la posicion (misma logica que oQuitarBtn).
+    // No se usa la fila seleccionada (se puede arrastrar otra distinta),
+    // sino el RowID de la fila arrastrada, que viene en DragData.
+    Object oDragDropHelper is a cWebDragDropHelper
+        Send RegisterDragSource oTodasList C_WebDragListRow
+        Send RegisterDragSource oPosicionesJugadorList C_WebDragListRow
+        Send RegisterDropTarget oTodasList C_WebDropListRow
+        Send RegisterDropTarget oPosicionesJugadorList C_WebDropListRow
+
+        Procedure OnDrop Handle hoDragSource Handle hoDropTarget WebDropPosition eDropPosition
+            tWebListDragData DatosArrastre
+            RowID riFila
+
+            Forward Send OnDrop hoDragSource hoDropTarget eDropPosition
+
+            // Fila arrastrada: su RowID viene serializado en DragData
+            Get DragData of hoDragSource to DatosArrastre
+            Move (DeserializeRowID(DatosArrastre.data.sRowId)) to riFila
+
+            If (IsNullRowID(riFila)) Begin
+                Procedure_Return
+            End
+
+            // De todas las posiciones a las del jugador: anadir
+            If ((hoDragSource = oTodasList) and (hoDropTarget = oPosicionesJugadorList)) Begin
+                // Se carga en su DDO la posicion arrastrada y se usa el boton Anadir
+                Send FindByRowId of oTodasPosiciones_DD posicion.File_Number riFila
+                Send OnClick of oAnadirBtn
+            End
+
+            // De las posiciones del jugador a todas: quitar
+            If ((hoDragSource = oPosicionesJugadorList) and (hoDropTarget = oTodasList)) Begin
+                // Se carga en su DDO la asignacion arrastrada y se usa el boton Quitar
+                Send FindByRowId of ojugadorposicion_DD jugadorposicion.File_Number riFila
+                Send OnClick of oQuitarBtn
+            End
         End_Procedure
     End_Object
 
