@@ -1071,3 +1071,204 @@ div.WebCon_TopLabel.WebCon_FloatEnabled > label.WebCon_Float {
     content: "Volver";
     font-size: 15px;
 }
+
+/* ---------- 32. Portada de Inicio: campo de futbol (mejora visual) ----------
+   Solo en la vista Inicio (cWebView oDashboard, psCSSClass "Dashboard").
+   Encima del cesped de rayas (seccion 3) se dibuja un campo con un SVG
+   dentro del propio CSS: lineas, areas, circulo central, porterias con red
+   y banderines de corner. Va centrado y mantiene sus proporciones; el campo
+   se dibuja alargado (1700 x 620) para llenar pantallas anchas. */
+.Dashboard {
+    background:
+        url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1700 620'><g fill='none' stroke='white' stroke-opacity='0.85' stroke-width='3'><rect x='40' y='30' width='1620' height='560'/><line x1='850' y1='30' x2='850' y2='590'/><circle cx='850' cy='310' r='80'/><rect x='40' y='160' width='140' height='300'/><rect x='1520' y='160' width='140' height='300'/><rect x='40' y='245' width='55' height='130'/><rect x='1605' y='245' width='55' height='130'/><path d='M180 262 A65 65 0 0 1 180 358'/><path d='M1520 262 A65 65 0 0 0 1520 358'/><path d='M40 42 A12 12 0 0 0 52 30'/><path d='M1648 30 A12 12 0 0 0 1660 42'/><path d='M52 590 A12 12 0 0 0 40 578'/><path d='M1660 578 A12 12 0 0 0 1648 590'/></g><g fill='white'><circle cx='850' cy='310' r='5'/><circle cx='135' cy='310' r='4'/><circle cx='1565' cy='310' r='4'/></g><g stroke='white' stroke-width='4' fill='white' fill-opacity='0.12'><rect x='8' y='272' width='32' height='76'/><rect x='1660' y='272' width='32' height='76'/></g><g stroke='white' stroke-opacity='0.5' stroke-width='1'><line x1='16' y1='272' x2='16' y2='348'/><line x1='24' y1='272' x2='24' y2='348'/><line x1='32' y1='272' x2='32' y2='348'/><line x1='8' y1='291' x2='40' y2='291'/><line x1='8' y1='310' x2='40' y2='310'/><line x1='8' y1='329' x2='40' y2='329'/><line x1='1668' y1='272' x2='1668' y2='348'/><line x1='1676' y1='272' x2='1676' y2='348'/><line x1='1684' y1='272' x2='1684' y2='348'/><line x1='1660' y1='291' x2='1692' y2='291'/><line x1='1660' y1='310' x2='1692' y2='310'/><line x1='1660' y1='329' x2='1692' y2='329'/></g><g stroke='white' stroke-width='2'><line x1='40' y1='30' x2='40' y2='8'/><line x1='1660' y1='30' x2='1660' y2='8'/><line x1='40' y1='590' x2='40' y2='612'/><line x1='1660' y1='590' x2='1660' y2='612'/></g><g fill='%23fbc02d'><path d='M40 8 L58 14 L40 20 Z'/><path d='M1660 8 L1642 14 L1660 20 Z'/><path d='M40 600 L58 606 L40 612 Z'/><path d='M1660 600 L1642 606 L1660 612 Z'/></g></svg>") center / contain no-repeat,
+        repeating-linear-gradient(90deg, #2e7d32 0px, #2e7d32 80px, #388e3c 80px, #388e3c 160px) !important;
+}
+
+/* En el movil (menos de 580 px) de momento solo el cesped de rayas */
+@media (max-width: 579px) {
+    .Dashboard {
+        background: repeating-linear-gradient(90deg, #2e7d32 0px, #2e7d32 80px, #388e3c 80px, #388e3c 160px) !important;
+    }
+}
+
+/* ---------- 33. Portada de Inicio: marcador de estadio (mejora visual) ----------
+   cWebHtmlBox oMarcador (Dashboard.wo). Los fondos llevan !important
+   porque la seccion 3 pone transparentes todos los div del Dashboard. */
+.Dashboard .Marcador {
+    max-width: 600px;
+    margin: 30px auto 18px;
+    padding: 14px 18px;
+    background-color: #111111 !important;
+    border: 3px solid #fbc02d;
+    border-radius: 14px;
+    text-align: center;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+}
+.Dashboard .Marcador_Titulo {
+    color: #fbc02d;
+    font-family: "Courier New", monospace;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 4px;
+}
+.Dashboard .Marcador_Saludo {
+    color: #ffffff;
+    font-size: 22px;
+    font-weight: 700;
+    margin: 6px 0 12px;
+}
+.Dashboard .Marcador_Celdas {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+}
+.Dashboard .Marcador_Celda {
+    padding: 8px 4px;
+    background-color: #000000 !important;
+    border: 1px solid #333333;
+    border-radius: 8px;
+}
+.Dashboard .Marcador_Num {
+    color: #fbc02d;
+    font-family: "Courier New", monospace;
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 1.1;
+}
+.Dashboard .Marcador_Etiqueta {
+    color: #b0bec5;
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+/* Movil: celdas en 2 columnas para que quepan */
+@media (max-width: 579px) {
+    .Dashboard .Marcador_Celdas {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+/* ---------- 34. Portada de Inicio: partido del dia (mejora visual) ----------
+   cWebHtmlBox oPartido (Dashboard.wo). Fondos con !important por la
+   seccion 3. Las insignias repiten los colores de la seccion 10
+   (alli solo se aplican dentro de listas y cromos). */
+.Dashboard .Partido {
+    max-width: 600px;
+    margin: 0 auto 20px;
+    background-color: #263238 !important;
+    border: 2px solid #fbc02d;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+}
+.Dashboard .Partido_Cab {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 8px;
+    background-color: #1b5e20 !important;
+    border-bottom: 3px solid #fbc02d;
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+.Dashboard .Partido_Cuerpo {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    padding: 22px 12px;
+}
+.Dashboard .Partido_Equipo {
+    text-align: center;
+}
+.Dashboard .Partido_Nombre {
+    margin-top: 10px;
+    color: #ffffff;
+    font-size: 18px;
+    font-weight: 700;
+}
+.Dashboard .Partido_Entrenador {
+    margin-top: 3px;
+    color: #b0bec5;
+    font-size: 13px;
+}
+.Dashboard .Partido_VS {
+    padding: 0 12px;
+    color: #fbc02d;
+    font-family: "Courier New", monospace;
+    font-size: 40px;
+    font-weight: 700;
+}
+.Dashboard .Partido_Vacio {
+    padding: 22px;
+    color: #b0bec5;
+    text-align: center;
+}
+
+/* Escudo grande */
+.Dashboard .Partido .Insignia {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    border: 4px solid #ffffff;
+    font-size: 22px;
+    font-weight: bold;
+    color: #ffffff;
+    letter-spacing: 1px;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5);
+}
+.Dashboard .Partido .Insignia.rm   { background: #ffffff !important; color: #1a237e; border-color: #fbc02d; }
+.Dashboard .Partido .Insignia.fcb  { background: linear-gradient(90deg, #a50044 50%, #004d98 50%) !important; border-color: #edbb00; }
+.Dashboard .Partido .Insignia.atm  { background: repeating-linear-gradient(90deg, #cb3524 0px, #cb3524 8px, #ffffff 8px, #ffffff 16px) !important; color: #1a237e; border-color: #1a237e; text-shadow: 0 0 3px #ffffff; }
+.Dashboard .Partido .Insignia.mci  { background: #6cabdd !important; border-color: #1c2c5b; }
+.Dashboard .Partido .Insignia.liv  { background: #c8102e !important; border-color: #00b2a9; }
+.Dashboard .Partido .Insignia.ars  { background: #ef0107 !important; border-color: #9c824a; }
+.Dashboard .Partido .Insignia.otro { background: #607d8b !important; }
+
+/* Movil: escudos mas pequenos */
+@media (max-width: 579px) {
+    .Dashboard .Partido .Insignia {
+        width: 56px;
+        height: 56px;
+        font-size: 16px;
+    }
+    .Dashboard .Partido_Nombre {
+        font-size: 15px;
+    }
+    .Dashboard .Partido_VS {
+        font-size: 28px;
+    }
+}
+
+/* Ajustes: las dos cajas de la portada con el mismo ancho exacto
+   (el relleno y el borde cuentan dentro del ancho) */
+.Dashboard .Marcador,
+.Dashboard .Partido {
+    box-sizing: border-box;
+}
+
+/* Etiqueta de la liga en la cabecera del partido: bandera pequena
+   (LigaHtml usa las clases LigaChip y Bandera, que fuera de las listas
+   y los cromos no tenian tamano) */
+.Dashboard .Partido_Cab .LigaChip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 10px;
+    border-radius: 12px;
+    background-color: #263238 !important;
+    color: #fbc02d;
+    letter-spacing: 1px;
+}
+.Dashboard .Partido_Cab .Bandera {
+    width: 22px;
+    height: auto;
+    border-radius: 3px;
+    margin: 0;
+}

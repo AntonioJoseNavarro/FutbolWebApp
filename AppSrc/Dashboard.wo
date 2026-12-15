@@ -10,6 +10,14 @@ Use cWebMenuItem.pkg
 Use cWebLabel.pkg
 Use cWebList.pkg
 Use cWebColumn.pkg
+// Funciones HTML (ClaseEquipo, LigaHtml...)
+Use Banderas.pkg
+
+// Portada: tablas que se cuentan para el marcador (solo lectura)
+Open liga
+Open equipo
+Open entrenador
+Open jugador
 
 Object oDashboard is a cWebView
 
@@ -28,7 +36,195 @@ Object oDashboard is a cWebView
         
         WebSetResponsive piColumnCount rmMobile to 1
         WebSetResponsive piColumnCount rmTabletPortrait to 16
+
+        // Portada (fase 2): marcador de estadio con el saludo y los totales.
+        // Se rellena en ActualizarMarcador cada vez que se muestra Inicio.
+        Object oMarcador is a cWebHtmlBox
+            Set piColumnSpan to 0
+            Set psHtml to ''
+        End_Object
+
+        // Portada (fase 3): partido del dia entre dos equipos de la misma liga.
+        // Se sortea en SortearPartido cada vez que se muestra Inicio.
+        Object oPartido is a cWebHtmlBox
+            Set piColumnSpan to 0
+            Set psHtml to ''
+        End_Object
     
     End_Object
+
+    // Cuenta los registros de una tabla recorriendola por su indice 1
+    Function ContarRegistros Integer hTabla Returns Integer
+        Integer iNum
+
+        Move 0 to iNum
+        Clear hTabla
+        Vfind hTabla 1 GT
+        While (Found)
+            Increment iNum
+            Vfind hTabla 1 GT
+        Loop
+
+        Function_Return iNum
+    End_Function
+
+    // Numero con dos cifras como en un marcador (2 -> "02")
+    Function DosCifras Integer iNum Returns String
+        String sNum
+
+        Move iNum to sNum
+        If (iNum < 10) Begin
+            Move ("0" + sNum) to sNum
+        End
+
+        Function_Return sNum
+    End_Function
+
+    // Una celda del marcador: numero + etiqueta
+    Function CeldaHtml Integer iNum String sEtiqueta Returns String
+        Function_Return ('<div class="Marcador_Celda"><div class="Marcador_Num">' + DosCifras(Self, iNum) + '</div>' + ;
+                         '<div class="Marcador_Etiqueta">' + sEtiqueta + '</div></div>')
+    End_Function
+
+    // Construye el marcador con el usuario y los totales actuales
+    Procedure ActualizarMarcador
+        Integer iLigas iEquipos iJugadores iEntrenadores
+        String sHtml
+
+        Get ContarRegistros liga.File_Number       to iLigas
+        Get ContarRegistros equipo.File_Number     to iEquipos
+        Get ContarRegistros jugador.File_Number    to iJugadores
+        Get ContarRegistros entrenador.File_Number to iEntrenadores
+
+        Move ('<div class="Marcador">' + ;
+              '<div class="Marcador_Titulo">&#9917; FUTBOL WEBAPP &#9917;</div>' + ;
+              '<div class="Marcador_Saludo">Bienvenido, ' + htmlEncode(psUserName(ghoWebSessionManager)) + '</div>' + ;
+              '<div class="Marcador_Celdas">') to sHtml
+
+        Move (sHtml + CeldaHtml(Self, iLigas, "Ligas")) to sHtml
+        Move (sHtml + CeldaHtml(Self, iEquipos, "Equipos")) to sHtml
+        Move (sHtml + CeldaHtml(Self, iJugadores, "Jugadores")) to sHtml
+        Move (sHtml + CeldaHtml(Self, iEntrenadores, "Entrenadores")) to sHtml
+        Move (sHtml + '</div></div>') to sHtml
+
+        Send UpdateHTML of oMarcador sHtml
+    End_Procedure
+
+    // Escudo de un equipo: insignia con las iniciales y los colores del club
+    // (misma logica que EquipoHtml de Banderas.pkg, pero sin el nombre)
+    Function EscudoHtml String sEquipo Returns String
+        String sClase sIni
+
+        Move (ClaseEquipo(sEquipo)) to sClase
+        If (sClase = "otro") Begin
+            Move (Uppercase(Left(Trim(sEquipo), 1))) to sIni
+        End
+        Else Begin
+            Move (Uppercase(sClase)) to sIni
+        End
+
+        Function_Return ('<span class="Insignia ' + sClase + '">' + sIni + '</span>')
+    End_Function
+
+    // Nombre del entrenador de un equipo (entrenador es hijo de equipo:
+    // se busca por el Index 3, EquipoID, que es unico)
+    Function NombreEntrenador Integer iEquipoID Returns String
+        Clear entrenador
+        Move iEquipoID to entrenador.EquipoID
+        Find EQ entrenador by Index.3
+
+        If (Found) Begin
+            Function_Return (Trim(entrenador.Nombre) + " " + Trim(entrenador.Apellido))
+        End
+
+        Function_Return "Sin entrenador"
+    End_Function
+
+    // Un equipo del partido: escudo + nombre + entrenador
+    Function EquipoPartidoHtml Integer iEquipoID String sEquipo Returns String
+        Function_Return ('<div class="Partido_Equipo">' + EscudoHtml(Self, sEquipo) + ;
+                         '<div class="Partido_Nombre">' + htmlEncode(Trim(sEquipo)) + '</div>' + ;
+                         '<div class="Partido_Entrenador">' + htmlEncode(NombreEntrenador(Self, iEquipoID)) + '</div></div>')
+    End_Function
+
+    // Sortea dos equipos distintos de la misma liga y dibuja el partido
+    Procedure SortearPartido
+        Integer[] aIds aLigas aCandidatos aRivales
+        String[] aNombres
+        Integer iN i j iMismaLiga iA iB iLigaID
+        String sLiga sPais sHtml
+
+        // 1. Todos los equipos (ID, nombre y liga)
+        Move 0 to iN
+        Clear equipo
+        Find GT equipo by Index.1
+        While (Found)
+            Move equipo.ID to aIds[iN]
+            Move (Trim(equipo.Nombre)) to aNombres[iN]
+            Move equipo.LigaID to aLigas[iN]
+            Increment iN
+            Find GT equipo by Index.1
+        Loop
+
+        // 2. Candidatos: equipos cuya liga tiene al menos otro equipo
+        For i from 0 to (iN - 1)
+            Move 0 to iMismaLiga
+            For j from 0 to (iN - 1)
+                If ((j <> i) and (aLigas[j] = aLigas[i])) Begin
+                    Increment iMismaLiga
+                End
+            Loop
+            If (iMismaLiga > 0) Begin
+                Move i to aCandidatos[SizeOfArray(aCandidatos)]
+            End
+        Loop
+
+        If (SizeOfArray(aCandidatos) = 0) Begin
+            Move ('<div class="Partido"><div class="Partido_Cab">PARTIDO DEL D&Iacute;A</div>' + ;
+                  '<div class="Partido_Vacio">No hay ninguna liga con dos equipos</div></div>') to sHtml
+            Send UpdateHTML of oPartido sHtml
+            Procedure_Return
+        End
+
+        // 3. Equipo local al azar y rival al azar de su misma liga
+        Move aCandidatos[Random(SizeOfArray(aCandidatos))] to iA
+        For j from 0 to (iN - 1)
+            If ((j <> iA) and (aLigas[j] = aLigas[iA])) Begin
+                Move j to aRivales[SizeOfArray(aRivales)]
+            End
+        Loop
+        Move aRivales[Random(SizeOfArray(aRivales))] to iB
+
+        // 4. Nombre y pais de la liga (para la etiqueta con bandera)
+        Move aLigas[iA] to iLigaID
+        Clear liga
+        Move iLigaID to liga.ID
+        Find EQ liga by Index.1
+        Move "" to sLiga
+        Move "" to sPais
+        If (Found) Begin
+            Move (Trim(liga.Nombre)) to sLiga
+            Move (Trim(liga.Pais))   to sPais
+        End
+
+        // 5. HTML del partido
+        Move ('<div class="Partido">' + ;
+              '<div class="Partido_Cab">PARTIDO DEL D&Iacute;A ' + LigaHtml(sPais, sLiga) + '</div>' + ;
+              '<div class="Partido_Cuerpo">' + ;
+              EquipoPartidoHtml(Self, aIds[iA], aNombres[iA]) + ;
+              '<div class="Partido_VS">VS</div>' + ;
+              EquipoPartidoHtml(Self, aIds[iB], aNombres[iB]) + ;
+              '</div></div>') to sHtml
+
+        Send UpdateHTML of oPartido sHtml
+    End_Procedure
+
+    // Cada vez que se muestra Inicio (tambien al volver a ella)
+    // se recalculan los totales y se sortea un partido nuevo
+    Procedure OnBeforeShow
+        Forward Send OnBeforeShow
+        Send ActualizarMarcador
+        Send SortearPartido
+    End_Procedure
 
 End_Object
