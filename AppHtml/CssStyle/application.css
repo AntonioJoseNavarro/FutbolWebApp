@@ -785,3 +785,584 @@ div.WebCon_TopLabel.WebCon_FloatEnabled > label.WebCon_Float {
     background-color: #fbc02d;
     color: #212121;
 }
+
+/* ---------- 30. Menu horizontal (mejora visual) ----------
+   cWebHtmlBox oMenuBarra (WebApp.src), debajo de la cabecera.
+   Los submenus se abren con :hover y :focus-within (sin JavaScript).
+   Colores de los circulos: los de las tarjetas del Dashboard (seccion 5). */
+.MenuBarraBox,
+.MenuBarraBox * {
+    overflow: visible !important;
+}
+.MenuBarraBox {
+    position: relative;
+    z-index: 1000;
+}
+
+/* Barra */
+.MenuBarra {
+    display: flex;
+    align-items: stretch;
+    gap: 2px;
+    height: 52px;
+    padding: 0 12px;
+    background-color: #1b5e20;
+}
+
+/* Opciones de la barra */
+.MenuBarra .MB_Item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 14px;
+    color: #e8f5e9;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    outline: none;
+    transition: color 0.2s;
+}
+.MenuBarra .MB_Item:hover,
+.MenuBarra .MB_Item:focus-within {
+    color: #ffffff;
+}
+
+/* Linea dorada que crece desde el centro al pasar el raton */
+.MenuBarra .MB_Item::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    right: 50%;
+    bottom: 0;
+    height: 3px;
+    background-color: #fbc02d;
+    border-radius: 3px 3px 0 0;
+    transition: left 0.25s, right 0.25s;
+}
+.MenuBarra .MB_Item:hover::after,
+.MenuBarra .MB_Item:focus-within::after,
+.MenuBarra .MB_Item.MB_Activo::after {
+    left: 12px;
+    right: 12px;
+}
+
+/* Icono en un circulo con borde blanco */
+.MenuBarra .MB_Icono {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 28px;
+    height: 28px;
+    border: 2px solid #ffffff;
+    border-radius: 50%;
+    font-size: 15px;
+    line-height: 1;
+}
+.MenuBarra .MB_Inicio     { background-color: #ffffff; }
+.MenuBarra .MB_Posicion   { background-color: #1a237e; }
+.MenuBarra .MB_Liga       { background-color: #2e7d32; }
+.MenuBarra .MB_Equipo     { background-color: #212121; }
+.MenuBarra .MB_Entrenador { background-color: #c62828; }
+.MenuBarra .MB_Jugador    { background-color: #fbc02d; }
+
+/* Flecha de las opciones con submenu: gira al abrirse */
+.MenuBarra .MB_Flecha {
+    font-size: 12px;
+    transition: transform 0.2s;
+}
+.MenuBarra .MB_Item:hover .MB_Flecha,
+.MenuBarra .MB_Item:focus-within .MB_Flecha {
+    transform: rotate(180deg);
+}
+
+/* Submenu: tarjeta oscura con borde dorado (como las fichas) */
+.MenuBarra .MB_Sub {
+    position: absolute;
+    top: 100%;
+    left: 6px;
+    min-width: 250px;
+    padding: 8px;
+    background-color: #263238;
+    border: 1px solid #fbc02d;
+    border-radius: 12px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+    cursor: default;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-6px);
+    transition: opacity 0.2s, transform 0.2s, visibility 0.2s;
+}
+.MenuBarra .MB_Item:hover .MB_Sub,
+.MenuBarra .MB_Item:focus-within .MB_Sub {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+/* Flechita del submenu que apunta a su opcion */
+.MenuBarra .MB_Sub::before {
+    content: "";
+    position: absolute;
+    top: -7px;
+    left: 24px;
+    width: 12px;
+    height: 12px;
+    background-color: #263238;
+    border-left: 1px solid #fbc02d;
+    border-top: 1px solid #fbc02d;
+    transform: rotate(45deg);
+}
+
+/* Opciones del submenu: titulo + subtitulo */
+.MenuBarra .MB_Opcion {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 9px 10px;
+    border-radius: 8px;
+    color: #ffffff;
+    cursor: pointer;
+    transition: background-color 0.15s, padding 0.15s;
+}
+.MenuBarra .MB_Opcion:hover {
+    background-color: #37474f;
+    padding-left: 14px;
+}
+.MenuBarra .MB_Titulo {
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.3;
+}
+.MenuBarra .MB_Opcion:hover .MB_Titulo {
+    color: #fbc02d;
+}
+.MenuBarra .MB_Desc {
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.3;
+    color: #b0bec5;
+}
+
+/* Opcion del submenu de la vista que se esta viendo */
+.MenuBarra .MB_Opcion.MB_Activo {
+    background-color: #37474f;
+}
+.MenuBarra .MB_Opcion.MB_Activo .MB_Titulo {
+    color: #fbc02d;
+}
+
+/* Contador de registros (como las pastillas del Dashboard) */
+.MenuBarra .MB_Num {
+    margin-left: auto;
+    min-width: 22px;
+    padding: 2px 9px;
+    border-radius: 10px;
+    background-color: #fbc02d;
+    color: #1b5e20;
+    font-size: 12px;
+    font-weight: 900;
+    text-align: center;
+}
+
+/* Hamburguesa solo en el movil: en el ordenador ya esta la barra.
+   580 px es el limite que usa DataFlex para el modo movil
+   (MobRuleController.js), el mismo con el que se oculta la barra. */
+@media (min-width: 580px) {
+    .HeaderPanel .WebMenuButton {
+        display: none !important;
+    }
+}
+
+/* ---------- 31. Menu desplegable (hamburguesa del movil) ----------
+   cWebMenuButton abre un WebMenuList, que Df_Material pinta en blanco.
+   Mismo estilo que los submenus de la barra: tarjeta oscura con borde
+   dorado y franja dorada al pasar el raton. */
+.WebMenuList.WebControl > .WebCon_Inner {
+    background: #263238 !important;
+    border: 1px solid #fbc02d !important;
+    border-radius: 12px !important;
+    overflow: hidden;
+}
+
+/* Titulo "MENU" en dorado con una linea debajo */
+.WebMenuList .WebML_Title {
+    border-bottom: 1px solid #37474f;
+}
+.WebMenuList .WebML_Caption {
+    color: #fbc02d !important;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+/* Opciones en blanco */
+.WebMenuList li {
+    border-left: 3px solid transparent;
+}
+.WebMenuList li a {
+    color: #ffffff !important;
+    font-weight: 700;
+}
+
+/* Al pasar el raton: fondo gris oscuro, franja y texto dorados */
+.WebMenuList li:hover,
+.WebMenuList li.WebML_Item.Web_Enabled:hover,
+.WebMenuList li.WebML_Item.WebML_Back:hover {
+    background-color: #37474f !important;
+    border-left-color: #fbc02d;
+}
+.WebMenuList li.WebML_Item.Web_Enabled:hover a,
+.WebMenuList li.WebML_Item.WebML_Back:hover a {
+    color: #fbc02d !important;
+}
+
+/* Flechas de submenu y de volver en dorado */
+.WebMenuList li.WebItm_HasSub:before,
+.WebMenuList .WebML_Back:before {
+    color: #fbc02d !important;
+}
+
+/* Linea separadora entre una opcion y la siguiente */
+.WebMenuList li + li {
+    border-top: 1px solid #37474f;
+}
+
+/* Esquinas: el panel flotante que contiene el menu (WebFlPnl) es blanco
+   y asomaba por las esquinas redondeadas. Solo el que tiene un WebMenuList. */
+.WebFlPnl:has(.WebMenuList) .WebContainer {
+    background-color: transparent !important;
+    box-shadow: none !important;
+}
+
+/* Iconos de las opciones (mismos circulos de colores que la barra).
+   Cada opcion lleva su clase (psCSSClass en WebApp.src) y el icono se
+   dibuja delante del texto con ::before. No se usa HTML en el texto porque
+   DataFlex borra el primer "&" (atajos de teclado) y rompe los emojis. */
+.WebMenuList li[class*="MH_"] > div > a::before {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    margin-right: 10px;
+    border: 2px solid #ffffff;
+    border-radius: 50%;
+    font-size: 14px;
+    line-height: 1;
+    vertical-align: middle;
+}
+.WebMenuList li.MH_Inicio      > div > a::before { content: "\1F3E0"; background-color: #ffffff; }
+.WebMenuList li.MH_Competicion > div > a::before { content: "\1F3C6"; background-color: #2e7d32; }
+.WebMenuList li.MH_Liga        > div > a::before { content: "\1F3C6"; background-color: #2e7d32; }
+.WebMenuList li.MH_Equipo      > div > a::before { content: "\1F455"; background-color: #212121; }
+.WebMenuList li.MH_Plantillas  > div > a::before { content: "\1F465"; background-color: #fbc02d; }
+.WebMenuList li.MH_Jugador     > div > a::before { content: "\1F45F"; background-color: #fbc02d; }
+.WebMenuList li.MH_Entrenador  > div > a::before { content: "\1F4CB"; background-color: #c62828; }
+.WebMenuList li.MH_Posicion    > div > a::before { content: "\26BD";  background-color: #1a237e; }
+.WebMenuList li.MH_Salir       > div > a::before { content: "\1F6AA"; background-color: #546e7a; }
+
+/* "Back" lo escribe DataFlex en ingles (traduccion interna del framework):
+   se oculta y se muestra "Volver" en su lugar */
+.WebMenuList .WebML_Item.WebML_Back a {
+    font-size: 0 !important;
+}
+.WebMenuList .WebML_Item.WebML_Back a::after {
+    content: "Volver";
+    font-size: 15px;
+}
+
+/* ---------- 32. Portada de Inicio: campo de futbol (mejora visual) ----------
+   Solo en la vista Inicio (cWebView oDashboard, psCSSClass "Dashboard").
+   Encima del cesped de rayas (seccion 3) se dibuja un campo con un SVG
+   dentro del propio CSS: lineas, areas, circulo central, porterias con red
+   y banderines de corner. Va centrado y mantiene sus proporciones; el campo
+   se dibuja alargado (1700 x 620) para llenar pantallas anchas. */
+.Dashboard {
+    background:
+        url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1700 620'><g fill='none' stroke='white' stroke-opacity='0.85' stroke-width='3'><rect x='40' y='30' width='1620' height='560'/><line x1='850' y1='30' x2='850' y2='590'/><circle cx='850' cy='310' r='80'/><rect x='40' y='160' width='140' height='300'/><rect x='1520' y='160' width='140' height='300'/><rect x='40' y='245' width='55' height='130'/><rect x='1605' y='245' width='55' height='130'/><path d='M180 262 A65 65 0 0 1 180 358'/><path d='M1520 262 A65 65 0 0 0 1520 358'/><path d='M40 42 A12 12 0 0 0 52 30'/><path d='M1648 30 A12 12 0 0 0 1660 42'/><path d='M52 590 A12 12 0 0 0 40 578'/><path d='M1660 578 A12 12 0 0 0 1648 590'/></g><g fill='white'><circle cx='850' cy='310' r='5'/><circle cx='135' cy='310' r='4'/><circle cx='1565' cy='310' r='4'/></g><g stroke='white' stroke-width='4' fill='white' fill-opacity='0.12'><rect x='8' y='272' width='32' height='76'/><rect x='1660' y='272' width='32' height='76'/></g><g stroke='white' stroke-opacity='0.5' stroke-width='1'><line x1='16' y1='272' x2='16' y2='348'/><line x1='24' y1='272' x2='24' y2='348'/><line x1='32' y1='272' x2='32' y2='348'/><line x1='8' y1='291' x2='40' y2='291'/><line x1='8' y1='310' x2='40' y2='310'/><line x1='8' y1='329' x2='40' y2='329'/><line x1='1668' y1='272' x2='1668' y2='348'/><line x1='1676' y1='272' x2='1676' y2='348'/><line x1='1684' y1='272' x2='1684' y2='348'/><line x1='1660' y1='291' x2='1692' y2='291'/><line x1='1660' y1='310' x2='1692' y2='310'/><line x1='1660' y1='329' x2='1692' y2='329'/></g><g stroke='white' stroke-width='2'><line x1='40' y1='30' x2='40' y2='8'/><line x1='1660' y1='30' x2='1660' y2='8'/><line x1='40' y1='590' x2='40' y2='612'/><line x1='1660' y1='590' x2='1660' y2='612'/></g><g fill='%23fbc02d'><path d='M40 8 L58 14 L40 20 Z'/><path d='M1660 8 L1642 14 L1660 20 Z'/><path d='M40 600 L58 606 L40 612 Z'/><path d='M1660 600 L1642 606 L1660 612 Z'/></g></svg>") center / contain no-repeat,
+        repeating-linear-gradient(90deg, #2e7d32 0px, #2e7d32 80px, #388e3c 80px, #388e3c 160px) !important;
+}
+
+/* En el movil (menos de 580 px) de momento solo el cesped de rayas */
+@media (max-width: 579px) {
+    .Dashboard {
+        background: repeating-linear-gradient(90deg, #2e7d32 0px, #2e7d32 80px, #388e3c 80px, #388e3c 160px) !important;
+    }
+}
+
+/* ---------- 33. Portada de Inicio: marcador de estadio (mejora visual) ----------
+   cWebHtmlBox oMarcador (Dashboard.wo). Los fondos llevan !important
+   porque la seccion 3 pone transparentes todos los div del Dashboard. */
+.Dashboard .Marcador {
+    max-width: 760px;
+    margin: 14px auto 12px;
+    padding: 10px 16px;
+    background-color: #111111 !important;
+    border: 3px solid #fbc02d;
+    border-radius: 14px;
+    text-align: center;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+}
+.Dashboard .Marcador_Titulo {
+    color: #fbc02d;
+    font-family: "Courier New", monospace;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 4px;
+}
+.Dashboard .Marcador_Saludo {
+    color: #ffffff;
+    font-size: 19px;
+    font-weight: 700;
+    margin: 3px 0 8px;
+}
+.Dashboard .Marcador_Celdas {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+}
+.Dashboard .Marcador_Celda {
+    padding: 5px 4px;
+    background-color: #000000 !important;
+    border: 1px solid #333333;
+    border-radius: 8px;
+}
+.Dashboard .Marcador_Num {
+    color: #fbc02d;
+    font-family: "Courier New", monospace;
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1.1;
+}
+.Dashboard .Marcador_Etiqueta {
+    color: #b0bec5;
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+/* Movil: celdas en 2 columnas para que quepan */
+@media (max-width: 579px) {
+    .Dashboard .Marcador_Celdas {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+/* ---------- 34. Portada de Inicio: partido del dia (mejora visual) ----------
+   cWebHtmlBox oPartido (Dashboard.wo). Fondos con !important por la
+   seccion 3. Las insignias repiten los colores de la seccion 10
+   (alli solo se aplican dentro de listas y cromos). */
+.Dashboard .Partido {
+    max-width: 760px;
+    margin: 0 auto 14px;
+    background-color: #263238 !important;
+    border: 2px solid #fbc02d;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+}
+.Dashboard .Partido_Cab {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 6px;
+    background-color: #1b5e20 !important;
+    border-bottom: 3px solid #fbc02d;
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+.Dashboard .Partido_Cuerpo {
+    display: grid;
+    grid-template-columns: 1fr 1.7fr 1fr;
+    align-items: center;
+    gap: 6px;
+    padding: 12px 12px 4px;
+}
+
+/* Columna central: VS y debajo el cara a cara */
+.Dashboard .Partido_Centro {
+    text-align: center;
+}
+.Dashboard .Partido_Equipo {
+    text-align: center;
+}
+.Dashboard .Partido_Nombre {
+    margin-top: 6px;
+    color: #ffffff;
+    font-size: 16px;
+    font-weight: 700;
+}
+.Dashboard .Partido_Entrenador {
+    margin-top: 3px;
+    color: #b0bec5;
+    font-size: 13px;
+}
+.Dashboard .Partido_VS {
+    margin-bottom: 4px;
+    color: #fbc02d;
+    font-family: "Courier New", monospace;
+    font-size: 34px;
+    font-weight: 700;
+}
+.Dashboard .Partido_Vacio {
+    padding: 22px;
+    color: #b0bec5;
+    text-align: center;
+}
+
+/* Escudo grande */
+.Dashboard .Partido .Insignia {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 62px;
+    height: 62px;
+    border-radius: 50%;
+    border: 4px solid #ffffff;
+    font-size: 18px;
+    font-weight: bold;
+    color: #ffffff;
+    letter-spacing: 1px;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5);
+}
+.Dashboard .Partido .Insignia.rm   { background: #ffffff !important; color: #1a237e; border-color: #fbc02d; }
+.Dashboard .Partido .Insignia.fcb  { background: linear-gradient(90deg, #a50044 50%, #004d98 50%) !important; border-color: #edbb00; }
+.Dashboard .Partido .Insignia.atm  { background: repeating-linear-gradient(90deg, #cb3524 0px, #cb3524 8px, #ffffff 8px, #ffffff 16px) !important; color: #1a237e; border-color: #1a237e; text-shadow: 0 0 3px #ffffff; }
+.Dashboard .Partido .Insignia.mci  { background: #6cabdd !important; border-color: #1c2c5b; }
+.Dashboard .Partido .Insignia.liv  { background: #c8102e !important; border-color: #00b2a9; }
+.Dashboard .Partido .Insignia.ars  { background: #ef0107 !important; border-color: #9c824a; }
+.Dashboard .Partido .Insignia.otro { background: #607d8b !important; }
+
+/* Movil: los dos equipos arriba y el VS con el cara a cara debajo */
+@media (max-width: 579px) {
+    .Dashboard .Partido_Cuerpo {
+        grid-template-columns: 1fr 1fr;
+    }
+    .Dashboard .Partido_Cuerpo > .Partido_Equipo:first-child {
+        grid-column: 1;
+        grid-row: 1;
+    }
+    .Dashboard .Partido_Cuerpo > .Partido_Equipo:last-child {
+        grid-column: 2;
+        grid-row: 1;
+    }
+    .Dashboard .Partido_Centro {
+        grid-column: 1 / 3;
+        grid-row: 2;
+    }
+    .Dashboard .Partido .Insignia {
+        width: 56px;
+        height: 56px;
+        font-size: 16px;
+    }
+    .Dashboard .Partido_Nombre {
+        font-size: 15px;
+    }
+    .Dashboard .Partido_VS {
+        font-size: 28px;
+    }
+}
+
+/* Ajustes: las dos cajas de la portada con el mismo ancho exacto
+   (el relleno y el borde cuentan dentro del ancho) */
+.Dashboard .Marcador,
+.Dashboard .Partido {
+    box-sizing: border-box;
+}
+
+/* Etiqueta de la liga en la cabecera del partido: bandera pequena
+   (LigaHtml usa las clases LigaChip y Bandera, que fuera de las listas
+   y los cromos no tenian tamano) */
+.Dashboard .Partido_Cab .LigaChip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 10px;
+    border-radius: 12px;
+    background-color: #263238 !important;
+    color: #fbc02d;
+    letter-spacing: 1px;
+}
+.Dashboard .Partido_Cab .Bandera {
+    width: 22px;
+    height: auto;
+    border-radius: 3px;
+    margin: 0;
+}
+
+/* ---------- 35. Portada de Inicio: cara a cara y boton "Otro partido" ----------
+   Dentro de la caja del partido (oPartido, Dashboard.wo). Las barras llevan
+   !important en el fondo por la seccion 3. */
+.Dashboard .Cara {
+    padding: 0 4px;
+}
+.Dashboard .Cara_Titulo {
+    margin-bottom: 6px;
+    color: #fbc02d;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-align: center;
+}
+.Dashboard .Cara_Etiqueta {
+    margin-bottom: 2px;
+    color: #b0bec5;
+    font-size: 12px;
+    text-align: center;
+}
+.Dashboard .Cara_Fila {
+    display: grid;
+    grid-template-columns: 32px 1fr 32px;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 7px;
+}
+.Dashboard .Cara_Num {
+    color: #ffffff;
+    font-size: 16px;
+    font-weight: 700;
+    text-align: center;
+}
+.Dashboard .Cara_Barra {
+    display: flex;
+    height: 8px;
+    border-radius: 4px;
+    overflow: hidden;
+    background-color: #37474f !important;
+}
+.Dashboard .Cara_Izq {
+    background-color: #fbc02d !important;
+    transition: width 0.4s;
+}
+.Dashboard .Cara_Der {
+    margin-left: auto;
+    background-color: #b0bec5 !important;
+    transition: width 0.4s;
+}
+
+/* Boton "Otro partido" */
+.Dashboard .Partido_Pie {
+    display: flex;
+    justify-content: center;
+    padding: 4px 0 12px;
+}
+.Dashboard .Partido_Boton {
+    padding: 6px 20px;
+    border-radius: 20px;
+    background-color: #fbc02d !important;
+    color: #1b5e20;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.2s, transform 0.1s;
+}
+.Dashboard .Partido_Boton:hover {
+    background-color: #ffd54f !important;
+}
+.Dashboard .Partido_Boton:active {
+    transform: scale(0.97);
+}
