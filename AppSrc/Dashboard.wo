@@ -10,139 +10,60 @@ Use cWebMenuItem.pkg
 Use cWebLabel.pkg
 Use cWebList.pkg
 Use cWebColumn.pkg
+// Funciones HTML (ClaseEquipo, LigaHtml...)
+Use Banderas.pkg
 
-// Vistas Select a las que navegan las tarjetas
-Register_Object oSelectPosicion
-Register_Object oSelectLiga
-Register_Object oSelectEquipo
-Register_Object oSelectEntrenador
-Register_Object oSelectJugador
-
-// Sprint 3: tablas que se cuentan para los contadores de las tarjetas (solo lectura)
-Open posicion
+// Portada: tablas que se cuentan para el marcador (solo lectura)
 Open liga
 Open equipo
 Open entrenador
 Open jugador
+// Fase 4 (cara a cara): posiciones asignadas a cada jugador
+Open jugadorposicion
 
 Object oDashboard is a cWebView
 
     Set piMaxWidth to 1024
     
-    Set psCaption to "Dashboard"
+    // Menu horizontal: la vista se llama "Inicio" (cabecera y migas de pan)
+    Set psCaption to "Inicio"
     Set peViewType to vtUndefined
     Set pbShowCaption to False
     Set psCSSClass to "Dashboard"
     
+    // Mejora: se quitan las tarjetas (repetian la navegacion del menu horizontal).
+    // Aqui ira el nuevo contenido de la pagina de Inicio.
     Object oWebMainPanel is a cWebPanel
         Set piColumnCount to 24
         
         WebSetResponsive piColumnCount rmMobile to 1
         WebSetResponsive piColumnCount rmTabletPortrait to 16
-    
-        Object oTiles_grp is a cWebGroup
-            // Centrado: 12 de 24 columnas, empezando en la 6
-            Set piColumnSpan to 12
-            Set piColumnIndex to 6
-            WebSetResponsive piColumnIndex rmTabletPortrait to 2
-            WebSetResponsive piColumnIndex rmMobile to 0
-            
-            Set pbShowBorder to False
-            Set pbShowCaption to False
-            Set piColumnCount to 12
-            
-            Set psCSSClass to "TilesGroup"
-    
-            // Fila 1: Bienvenido + Posiciones
-            Object oWelcomeTile is a cWebHtmlBox
-                Set piColumnSpan to 6
-                Set psCSSClass to "Tile TBienvenido"
-                Set psHtml to '<div Class="WebCon_Sizer"><div class="Tile_Emoji">&#128075;</div><div class="Tile_Title">Bienvenido</div><div Class="Tile_Subtitle">--</div></div>'
-    
-                Procedure OnLoad
-                    Send UpdateHTML ('<div class="WebCon_Sizer">' + ;
-                                     '<div class="Tile_Emoji">&#128075;</div>' + ;
-                                     '<div class="Tile_Title">Bienvenido</div>' +;
-                                     '<div class="Tile_Subtitle">' - htmlEncode(psUserName(ghoWebSessionManager)) - '</div>' +;
-                                     '</div>')
-                End_Procedure
-            End_Object
-    
-            Object oTilePosicion is a cWebHtmlBox
-                Set pbServerOnClick to True
-                Set piColumnSpan to 6
-                Set piColumnIndex to 6
-                Set psCSSClass to "Tile TPosicion"
-                Set psHtml to '<div class="WebCon_Sizer" data-ServerOnClick="openview"><div class="Tile_Emoji">&#9917;</div><div Class="Tile_Title">Posiciones</div><div class="Tile_Subtitle">Ver posiciones</div></div>'
-                
-                WebRegisterPath ntNavigateForwardCustom oSelectPosicion
-                
-                Procedure OnClick String sId String sParam
-                    Send NavigatePath
-                End_Procedure
-            End_Object
-    
-            // Fila 2: Ligas + Equipos
-            Object oTileLiga is a cWebHtmlBox
-                Set pbServerOnClick to True
-                Set piColumnSpan to 6
-                Set psCSSClass to "Tile TLiga"
-                Set psHtml to '<div class="WebCon_Sizer" data-ServerOnClick="openview"><div class="Tile_Emoji">&#127942;</div><div Class="Tile_Title">Ligas</div><div class="Tile_Subtitle">Ver ligas</div></div>'
-                
-                WebRegisterPath ntNavigateForwardCustom oSelectLiga
-                
-                Procedure OnClick String sId String sParam
-                    Send NavigatePath
-                End_Procedure
-            End_Object
-    
-            Object oTileEquipo is a cWebHtmlBox
-                Set pbServerOnClick to True
-                Set piColumnSpan to 6
-                Set piColumnIndex to 6
-                Set psCSSClass to "Tile TEquipo"
-                Set psHtml to '<div class="WebCon_Sizer" data-ServerOnClick="openview"><div class="Tile_Emoji">&#128085;</div><div Class="Tile_Title">Equipos</div><div class="Tile_Subtitle">Ver equipos</div></div>'
-                
-                WebRegisterPath ntNavigateForwardCustom oSelectEquipo
-                
-                Procedure OnClick String sId String sParam
-                    Send NavigatePath
-                End_Procedure
-            End_Object
-    
-            // Fila 3: Entrenadores + Jugadores
-            Object oTileEntrenador is a cWebHtmlBox
-                Set pbServerOnClick to True
-                Set piColumnSpan to 6
-                Set psCSSClass to "Tile TEntrenador"
-                Set psHtml to '<div class="WebCon_Sizer" data-ServerOnClick="openview"><div class="Tile_Emoji">&#128203;</div><div Class="Tile_Title">Entrenadores</div><div class="Tile_Subtitle">Ver entrenadores</div></div>'
-                
-                WebRegisterPath ntNavigateForwardCustom oSelectEntrenador
-                
-                Procedure OnClick String sId String sParam
-                    Send NavigatePath
-                End_Procedure
-            End_Object
-    
-            Object oTileJugador is a cWebHtmlBox
-                Set pbServerOnClick to True
-                Set piColumnSpan to 6
-                Set piColumnIndex to 6
-                Set psCSSClass to "Tile TJugador"
-                Set psHtml to '<div class="WebCon_Sizer" data-ServerOnClick="openview"><div class="Tile_Emoji">&#128095;</div><div Class="Tile_Title">Jugadores</div><div class="Tile_Subtitle">Ver jugadores</div></div>'
-                
-                WebRegisterPath ntNavigateForwardCustom oSelectJugador
-                
-                Procedure OnClick String sId String sParam
-                    Send NavigatePath
-                End_Procedure
-            End_Object
+
+        // Portada (fase 2): marcador de estadio con el saludo y los totales.
+        // Se rellena en ActualizarMarcador cada vez que se muestra Inicio.
+        Object oMarcador is a cWebHtmlBox
+            Set piColumnSpan to 0
+            Set psHtml to ''
+        End_Object
+
+        // Portada (fase 3): partido del dia entre dos equipos de la misma liga.
+        // Se sortea en SortearPartido cada vez que se muestra Inicio.
+        Object oPartido is a cWebHtmlBox
+            Set piColumnSpan to 0
+            Set psHtml to ''
+            // Fase 4: boton "Otro partido" (data-ServerOnClick="otro")
+            Set pbServerOnClick to True
+
+            Procedure OnClick String sId String sParam
+                If (sId = "otro") Begin
+                    Send SortearPartido
+                End
+            End_Procedure
         End_Object
     
     End_Object
 
-    // Sprint 3: cuenta los registros de una tabla recorriendola por su indice 1.
-    // Recibe el numero de tabla (por ejemplo posicion.File_Number).
+    // Cuenta los registros de una tabla recorriendola por su indice 1
     Function ContarRegistros Integer hTabla Returns Integer
         Integer iNum
 
@@ -157,61 +78,248 @@ Object oDashboard is a cWebView
         Function_Return iNum
     End_Function
 
-    // Sprint 3: HTML de una tarjeta con su contador ("6 posiciones").
-    // Mantiene data-ServerOnClick para que la tarjeta siga navegando al pulsarla.
-    Function TileHtml String sEmoji String sTitulo Integer iNum String sSingular String sPlural Returns String
-        String sNum sTexto
+    // Numero con dos cifras como en un marcador (2 -> "02")
+    Function DosCifras Integer iNum Returns String
+        String sNum
 
         Move iNum to sNum
-        If (iNum = 1) Begin
-            Move sSingular to sTexto
-        End
-        Else Begin
-            Move sPlural to sTexto
+        If (iNum < 10) Begin
+            Move ("0" + sNum) to sNum
         End
 
-        Function_Return ('<div class="WebCon_Sizer" data-ServerOnClick="openview">' + ;
-                         '<div class="Tile_Emoji">' + sEmoji + '</div>' + ;
-                         '<div class="Tile_Title">' + sTitulo + '</div>' + ;
-                         '<div class="Tile_Subtitle"><span class="Tile_Num">' + sNum + '</span> ' + sTexto + '</div>' + ;
-                         '</div>')
+        Function_Return sNum
     End_Function
 
-    // Sprint 3: recalcula los contadores y redibuja las 5 tarjetas
-    Procedure ActualizarContadores
-        Handle hTabla
-        Integer iNum
+    // Una celda del marcador: numero + etiqueta
+    Function CeldaHtml Integer iNum String sEtiqueta Returns String
+        Function_Return ('<div class="Marcador_Celda"><div class="Marcador_Num">' + DosCifras(Self, iNum) + '</div>' + ;
+                         '<div class="Marcador_Etiqueta">' + sEtiqueta + '</div></div>')
+    End_Function
+
+    // Construye el marcador con el usuario y los totales actuales
+    Procedure ActualizarMarcador
+        Integer iLigas iEquipos iJugadores iEntrenadores
         String sHtml
 
-        Move posicion.File_Number to hTabla
-        Get ContarRegistros hTabla to iNum
-        Get TileHtml "&#9917;" "Posiciones" iNum "posici&oacute;n" "posiciones" to sHtml
-        Send UpdateHTML of oTilePosicion sHtml
+        Get ContarRegistros liga.File_Number       to iLigas
+        Get ContarRegistros equipo.File_Number     to iEquipos
+        Get ContarRegistros jugador.File_Number    to iJugadores
+        Get ContarRegistros entrenador.File_Number to iEntrenadores
 
-        Move liga.File_Number to hTabla
-        Get ContarRegistros hTabla to iNum
-        Get TileHtml "&#127942;" "Ligas" iNum "liga" "ligas" to sHtml
-        Send UpdateHTML of oTileLiga sHtml
+        Move ('<div class="Marcador">' + ;
+              '<div class="Marcador_Titulo">&#9917; FUTBOL WEBAPP &#9917;</div>' + ;
+              '<div class="Marcador_Saludo">Bienvenido, ' + htmlEncode(psUserName(ghoWebSessionManager)) + '</div>' + ;
+              '<div class="Marcador_Celdas">') to sHtml
 
-        Move equipo.File_Number to hTabla
-        Get ContarRegistros hTabla to iNum
-        Get TileHtml "&#128085;" "Equipos" iNum "equipo" "equipos" to sHtml
-        Send UpdateHTML of oTileEquipo sHtml
+        Move (sHtml + CeldaHtml(Self, iLigas, "Ligas")) to sHtml
+        Move (sHtml + CeldaHtml(Self, iEquipos, "Equipos")) to sHtml
+        Move (sHtml + CeldaHtml(Self, iJugadores, "Jugadores")) to sHtml
+        Move (sHtml + CeldaHtml(Self, iEntrenadores, "Entrenadores")) to sHtml
+        Move (sHtml + '</div></div>') to sHtml
 
-        Move entrenador.File_Number to hTabla
-        Get ContarRegistros hTabla to iNum
-        Get TileHtml "&#128203;" "Entrenadores" iNum "entrenador" "entrenadores" to sHtml
-        Send UpdateHTML of oTileEntrenador sHtml
-
-        Move jugador.File_Number to hTabla
-        Get ContarRegistros hTabla to iNum
-        Get TileHtml "&#128095;" "Jugadores" iNum "jugador" "jugadores" to sHtml
-        Send UpdateHTML of oTileJugador sHtml
+        Send UpdateHTML of oMarcador sHtml
     End_Procedure
-    
-    // Se ejecuta cada vez que se muestra el Dashboard (tambien al volver a el)
+
+    // Escudo de un equipo: insignia con las iniciales y los colores del club
+    // (misma logica que EquipoHtml de Banderas.pkg, pero sin el nombre)
+    Function EscudoHtml String sEquipo Returns String
+        String sClase sIni
+
+        Move (ClaseEquipo(sEquipo)) to sClase
+        If (sClase = "otro") Begin
+            Move (Uppercase(Left(Trim(sEquipo), 1))) to sIni
+        End
+        Else Begin
+            Move (Uppercase(sClase)) to sIni
+        End
+
+        Function_Return ('<span class="Insignia ' + sClase + '">' + sIni + '</span>')
+    End_Function
+
+    // Nombre del entrenador de un equipo (entrenador es hijo de equipo:
+    // se busca por el Index 3, EquipoID, que es unico)
+    Function NombreEntrenador Integer iEquipoID Returns String
+        Clear entrenador
+        Move iEquipoID to entrenador.EquipoID
+        Find EQ entrenador by Index.3
+
+        If (Found) Begin
+            Function_Return (Trim(entrenador.Nombre) + " " + Trim(entrenador.Apellido))
+        End
+
+        Function_Return "Sin entrenador"
+    End_Function
+
+    // Un equipo del partido: escudo + nombre + entrenador
+    Function EquipoPartidoHtml Integer iEquipoID String sEquipo Returns String
+        Function_Return ('<div class="Partido_Equipo">' + EscudoHtml(Self, sEquipo) + ;
+                         '<div class="Partido_Nombre">' + htmlEncode(Trim(sEquipo)) + '</div>' + ;
+                         '<div class="Partido_Entrenador">' + htmlEncode(NombreEntrenador(Self, iEquipoID)) + '</div></div>')
+    End_Function
+
+    // Fase 4: datos del cara a cara de un equipo, recorriendo sus jugadores
+    // por el Index 3 de jugador (EquipoID + ID):
+    // - iJug: numero de jugadores
+    // - iNac: nacionalidades distintas
+    // - iPos: jugadores con al menos una posicion asignada (jugadorposicion,
+    //   Index 2: JugadorID + PosicionID)
+    Procedure ContarEquipo Integer iEquipoID Integer ByRef iJug Integer ByRef iNac Integer ByRef iPos
+        String[] aNac
+        String sNac
+        Integer iJugadorID
+        Boolean bTienePos
+
+        Move 0 to iJug
+        Move 0 to iPos
+
+        Clear jugador
+        Move iEquipoID to jugador.EquipoID
+        Find GE jugador by Index.3
+        While ((Found) and (jugador.EquipoID = iEquipoID))
+            Increment iJug
+            Move jugador.ID to iJugadorID
+
+            // Nacionalidad nueva para este equipo
+            Move (Trim(jugador.Nacionalidad)) to sNac
+            If ((sNac <> "") and (SearchArray(sNac, aNac) = -1)) Begin
+                Move sNac to aNac[SizeOfArray(aNac)]
+            End
+
+            // Tiene alguna posicion asignada?
+            Clear jugadorposicion
+            Move iJugadorID to jugadorposicion.JugadorID
+            Find GE jugadorposicion by Index.2
+            Move ((Found) and (jugadorposicion.JugadorID = iJugadorID)) to bTienePos
+            If (bTienePos) Begin
+                Increment iPos
+            End
+
+            Find GT jugador by Index.3
+        Loop
+
+        Move (SizeOfArray(aNac)) to iNac
+    End_Procedure
+
+    // Fase 4: una fila del cara a cara (etiqueta, numeros y barra repartida)
+    Function FilaCaraHtml String sEtiqueta Integer iA Integer iB Returns String
+        Integer iTotal iPorcA iPorcB
+        String sA sB sPorcA sPorcB
+
+        Move (iA + iB) to iTotal
+        Move 0 to iPorcA
+        Move 0 to iPorcB
+        If (iTotal > 0) Begin
+            Move (iA * 100 / iTotal) to iPorcA
+            Move (100 - iPorcA) to iPorcB
+        End
+
+        Move iA to sA
+        Move iB to sB
+        Move iPorcA to sPorcA
+        Move iPorcB to sPorcB
+
+        Function_Return ('<div class="Cara_Etiqueta">' + sEtiqueta + '</div>' + ;
+                         '<div class="Cara_Fila"><span class="Cara_Num">' + sA + '</span>' + ;
+                         '<div class="Cara_Barra"><div class="Cara_Izq" style="width:' + sPorcA + '%"></div>' + ;
+                         '<div class="Cara_Der" style="width:' + sPorcB + '%"></div></div>' + ;
+                         '<span class="Cara_Num">' + sB + '</span></div>')
+    End_Function
+
+    // Sortea dos equipos distintos de la misma liga y dibuja el partido
+    Procedure SortearPartido
+        Integer[] aIds aLigas aCandidatos aRivales
+        String[] aNombres
+        Integer iN i j iMismaLiga iA iB iLigaID
+        Integer iJugA iNacA iPosA iJugB iNacB iPosB
+        String sLiga sPais sHtml
+
+        // 1. Todos los equipos (ID, nombre y liga)
+        Move 0 to iN
+        Clear equipo
+        Find GT equipo by Index.1
+        While (Found)
+            Move equipo.ID to aIds[iN]
+            Move (Trim(equipo.Nombre)) to aNombres[iN]
+            Move equipo.LigaID to aLigas[iN]
+            Increment iN
+            Find GT equipo by Index.1
+        Loop
+
+        // 2. Candidatos: equipos cuya liga tiene al menos otro equipo
+        For i from 0 to (iN - 1)
+            Move 0 to iMismaLiga
+            For j from 0 to (iN - 1)
+                If ((j <> i) and (aLigas[j] = aLigas[i])) Begin
+                    Increment iMismaLiga
+                End
+            Loop
+            If (iMismaLiga > 0) Begin
+                Move i to aCandidatos[SizeOfArray(aCandidatos)]
+            End
+        Loop
+
+        If (SizeOfArray(aCandidatos) = 0) Begin
+            Move ('<div class="Partido"><div class="Partido_Cab">PARTIDO DEL D&Iacute;A</div>' + ;
+                  '<div class="Partido_Vacio">No hay ninguna liga con dos equipos</div></div>') to sHtml
+            Send UpdateHTML of oPartido sHtml
+            Procedure_Return
+        End
+
+        // 3. Equipo local al azar y rival al azar de su misma liga
+        Move aCandidatos[Random(SizeOfArray(aCandidatos))] to iA
+        For j from 0 to (iN - 1)
+            If ((j <> iA) and (aLigas[j] = aLigas[iA])) Begin
+                Move j to aRivales[SizeOfArray(aRivales)]
+            End
+        Loop
+        Move aRivales[Random(SizeOfArray(aRivales))] to iB
+
+        // 4. Nombre y pais de la liga (para la etiqueta con bandera)
+        Move aLigas[iA] to iLigaID
+        Clear liga
+        Move iLigaID to liga.ID
+        Find EQ liga by Index.1
+        Move "" to sLiga
+        Move "" to sPais
+        If (Found) Begin
+            Move (Trim(liga.Nombre)) to sLiga
+            Move (Trim(liga.Pais))   to sPais
+        End
+
+        // 5. Datos del cara a cara (fase 4)
+        Send ContarEquipo aIds[iA] (&iJugA) (&iNacA) (&iPosA)
+        Send ContarEquipo aIds[iB] (&iJugB) (&iNacB) (&iPosB)
+
+        // 6. HTML del partido
+        // Equipos a los lados y, en el centro, el VS con el cara a cara debajo
+        Move ('<div class="Partido">' + ;
+              '<div class="Partido_Cab">PARTIDO DEL D&Iacute;A ' + LigaHtml(sPais, sLiga) + '</div>' + ;
+              '<div class="Partido_Cuerpo">' + ;
+              EquipoPartidoHtml(Self, aIds[iA], aNombres[iA]) + ;
+              '<div class="Partido_Centro"><div class="Partido_VS">VS</div>') to sHtml
+
+        Move (sHtml + '<div class="Cara">' + ;
+              '<div class="Cara_Titulo">CARA A CARA</div>' + ;
+              FilaCaraHtml(Self, "Jugadores", iJugA, iJugB) + ;
+              FilaCaraHtml(Self, "Nacionalidades distintas", iNacA, iNacB) + ;
+              FilaCaraHtml(Self, "Con posici&oacute;n asignada", iPosA, iPosB) + ;
+              '</div></div>' + ;
+              EquipoPartidoHtml(Self, aIds[iB], aNombres[iB]) + ;
+              '</div>') to sHtml
+
+        Move (sHtml + '<div class="Partido_Pie">' + ;
+              '<span class="Partido_Boton" data-ServerOnClick="otro">&#128260; Otro partido</span>' + ;
+              '</div></div>') to sHtml
+
+        Send UpdateHTML of oPartido sHtml
+    End_Procedure
+
+    // Cada vez que se muestra Inicio (tambien al volver a ella)
+    // se recalculan los totales y se sortea un partido nuevo
     Procedure OnBeforeShow
-        Send ActualizarContadores
+        Forward Send OnBeforeShow
+        Send ActualizarMarcador
+        Send SortearPartido
     End_Procedure
 
 End_Object
