@@ -1,6 +1,22 @@
 ﻿Use AllWebAppClasses.pkg
 Use cConnection.pkg
 Use cWebMenuItem.pkg
+// Menu horizontal (mejora visual)
+Use cWebHtmlBox.pkg
+
+// Menu horizontal: vistas a las que navega (se definen mas abajo con Use)
+Register_Object oDashboard
+Register_Object oSelectPosicion
+Register_Object oSelectLiga
+Register_Object oSelectEquipo
+Register_Object oSelectEntrenador
+Register_Object oSelectJugador
+Register_Object oZoomPosicion
+Register_Object oZoomLiga
+Register_Object oZoomEquipo
+Register_Object oZoomEntrenador
+Register_Object oZoomJugador
+Register_Object oSelectJugadorPosicion
 
 Object oApplication is a cApplication
     Object oConnection is a cConnection
@@ -20,6 +36,12 @@ Object oWebApp is a cWebApp
 
     Object oViewStack is a cWebViewStack
     End_Object
+
+    // Menu horizontal: tablas que se cuentan para los contadores (solo lectura)
+    Open liga
+    Open equipo
+    Open entrenador
+    Open jugador
     
     Procedure HideHeader
         WebSet pbRender of oHeaderPanel to False
@@ -41,7 +63,8 @@ Object oWebApp is a cWebApp
                 Set piMenuHeight to 500
 
                 Object oDashboard_itm is a cWebMenuItem
-                    Set psCaption to C_$Dashboard
+                    // Menu horizontal: "Inicio" en vez de "Dashboard"
+                    Set psCaption to "Inicio"
                     
                     WebRegisterPath ntNavigateBegin oDashboard
 
@@ -146,7 +169,9 @@ Object oWebApp is a cWebApp
                 Move (hoTop=0 or hoTop=hoDflt) to bTop
                 
                 WebSet pbRender of oBackButton to (not(bTop) and eMode >= rmMobile)
-                WebSet pbRender of oMenuButton to (bTop or eMode < rmMobile)
+                // Menu horizontal: en ordenador ya esta la barra, asi que la
+                // hamburguesa solo se muestra en movil (en la vista principal)
+                WebSet pbRender of oMenuButton to (bTop and eMode >= rmMobile)
             End_Procedure
 
         End_Object
@@ -175,7 +200,166 @@ Object oWebApp is a cWebApp
 
         Object oBreadcrumbPanel is a cWebPanel
             Set peRegion to prBottom
-            
+
+            // Menu horizontal con submenus (mejora visual).
+            // Se dibuja en HTML (estilo en application.css, seccion 30) y cada
+            // opcion navega como las tarjetas del Dashboard (data-ServerOnClick).
+            // Solo en ordenador: en movil se oculta y se usa la hamburguesa.
+            // Se redibuja al cargar y al cambiar de vista: marca la seccion
+            // activa y actualiza los contadores de registros.
+            Object oMenuBarra is a cWebHtmlBox
+                Set piColumnSpan to 0
+                Set psCSSClass to "MenuBarraBox"
+                Set pbServerOnClick to True
+                WebSetResponsive pbRender rmMobile to False
+                Set psHtml to ''
+
+                // Avisa a este objeto cada vez que cambia la vista (OnUpdateViewStack)
+                Send AddClient of oViewStack Self
+
+                // Cuenta los registros de una tabla recorriendola por su indice 1
+                // (igual que ContarRegistros del Dashboard)
+                Function ContarTabla Integer hTabla Returns Integer
+                    Integer iNum
+
+                    Move 0 to iNum
+                    Clear hTabla
+                    Vfind hTabla 1 GT
+                    While (Found)
+                        Increment iNum
+                        Vfind hTabla 1 GT
+                    Loop
+
+                    Function_Return iNum
+                End_Function
+
+                // " MB_Activo" si la opcion es la activa (linea dorada / fondo resaltado)
+                Function ClaseActiva String sOpcion String sActiva Returns String
+                    If (sOpcion = sActiva) Begin
+                        Function_Return " MB_Activo"
+                    End
+                    Function_Return ""
+                End_Function
+
+                // Opcion de un submenu: icono + titulo + subtitulo + contador
+                Function OpcionHtml String sId String sClaseIcono String sIcono String sTitulo String sDesc Integer iNum String sActiva Returns String
+                    String sNum
+
+                    Move iNum to sNum
+                    Function_Return ('<div class="MB_Opcion' + ClaseActiva(Self, sId, sActiva) + '" data-ServerOnClick="' + sId + '">' + ;
+                                     '<span class="MB_Icono ' + sClaseIcono + '">' + sIcono + '</span>' + ;
+                                     '<div><div class="MB_Titulo">' + sTitulo + '</div><div class="MB_Desc">' + sDesc + '</div></div>' + ;
+                                     '<span class="MB_Num">' + sNum + '</span></div>')
+                End_Function
+
+                // Opcion activa segun la vista que se esta viendo (la de arriba de la pila)
+                Function OpcionActiva Returns String
+                    Handle hoTop
+
+                    Get TopViewHandle of oViewStack to hoTop
+
+                    If ((hoTop = oSelectLiga) or (hoTop = oZoomLiga)) Begin
+                        Function_Return "ligas"
+                    End
+                    If ((hoTop = oSelectEquipo) or (hoTop = oZoomEquipo)) Begin
+                        Function_Return "equipos"
+                    End
+                    If ((hoTop = oSelectJugador) or (hoTop = oZoomJugador) or (hoTop = oSelectJugadorPosicion)) Begin
+                        Function_Return "jugadores"
+                    End
+                    If ((hoTop = oSelectEntrenador) or (hoTop = oZoomEntrenador)) Begin
+                        Function_Return "entrenadores"
+                    End
+                    If ((hoTop = oSelectPosicion) or (hoTop = oZoomPosicion)) Begin
+                        Function_Return "posiciones"
+                    End
+                    Function_Return "inicio"
+                End_Function
+
+                // Construye la barra con la seccion activa marcada y los contadores
+                Procedure ActualizarMenu
+                    String sOpcion sSeccion sHtml
+                    Integer iLigas iEquipos iJugadores iEntrenadores
+
+                    Get OpcionActiva to sOpcion
+
+                    // Seccion de la barra a la que pertenece la opcion activa
+                    Move sOpcion to sSeccion
+                    If ((sOpcion = "ligas") or (sOpcion = "equipos")) Begin
+                        Move "competicion" to sSeccion
+                    End
+                    If ((sOpcion = "jugadores") or (sOpcion = "entrenadores")) Begin
+                        Move "plantillas" to sSeccion
+                    End
+
+                    Get ContarTabla liga.File_Number       to iLigas
+                    Get ContarTabla equipo.File_Number     to iEquipos
+                    Get ContarTabla jugador.File_Number    to iJugadores
+                    Get ContarTabla entrenador.File_Number to iEntrenadores
+
+                    Move '<div class="MenuBarra">' to sHtml
+
+                    Move (sHtml + '<div class="MB_Item' + ClaseActiva(Self, "inicio", sSeccion) + '" data-ServerOnClick="inicio">' + ;
+                          '<span class="MB_Icono MB_Inicio">&#127968;</span>Inicio</div>') to sHtml
+
+                    Move (sHtml + '<div class="MB_Item MB_ConSub' + ClaseActiva(Self, "competicion", sSeccion) + '" tabindex="0">' + ;
+                          '<span class="MB_Icono MB_Liga">&#127942;</span>Competici&oacute;n<span class="MB_Flecha">&#9662;</span>' + ;
+                          '<div class="MB_Sub">' + ;
+                          OpcionHtml(Self, "ligas", "MB_Liga", "&#127942;", "Ligas", "Pa&iacute;ses y plazas", iLigas, sOpcion) + ;
+                          OpcionHtml(Self, "equipos", "MB_Equipo", "&#128085;", "Equipos", "Clubes y entrenador", iEquipos, sOpcion) + ;
+                          '</div></div>') to sHtml
+
+                    Move (sHtml + '<div class="MB_Item MB_ConSub' + ClaseActiva(Self, "plantillas", sSeccion) + '" tabindex="0">' + ;
+                          '<span class="MB_Icono MB_Jugador">&#128101;</span>Plantillas<span class="MB_Flecha">&#9662;</span>' + ;
+                          '<div class="MB_Sub">' + ;
+                          OpcionHtml(Self, "jugadores", "MB_Jugador", "&#128095;", "Jugadores", "Fichas y posiciones", iJugadores, sOpcion) + ;
+                          OpcionHtml(Self, "entrenadores", "MB_Entrenador", "&#128203;", "Entrenadores", "Banquillo de cada club", iEntrenadores, sOpcion) + ;
+                          '</div></div>') to sHtml
+
+                    Move (sHtml + '<div class="MB_Item' + ClaseActiva(Self, "posiciones", sSeccion) + '" data-ServerOnClick="posiciones">' + ;
+                          '<span class="MB_Icono MB_Posicion">&#9917;</span>Posiciones</div>') to sHtml
+
+                    Move (sHtml + '</div>') to sHtml
+
+                    Send UpdateHTML sHtml
+                End_Procedure
+
+                // Al cargar la aplicacion
+                Procedure OnLoad
+                    Send ActualizarMenu
+                End_Procedure
+
+                // Cada vez que se cambia de vista
+                Procedure OnUpdateViewStack
+                    Send ActualizarMenu
+                End_Procedure
+
+                // Cada opcion manda su nombre (data-ServerOnClick) y se abre su vista
+                // desde el principio, como las opciones del menu de la hamburguesa
+                Procedure OnClick String sId String sParam
+                    Case Begin
+                        Case (sId = "inicio")
+                            Send NavigatePathBegin of ghoWebApp oDashboard False
+                            Case Break
+                        Case (sId = "ligas")
+                            Send NavigatePathBegin of ghoWebApp oSelectLiga False
+                            Case Break
+                        Case (sId = "equipos")
+                            Send NavigatePathBegin of ghoWebApp oSelectEquipo False
+                            Case Break
+                        Case (sId = "jugadores")
+                            Send NavigatePathBegin of ghoWebApp oSelectJugador False
+                            Case Break
+                        Case (sId = "entrenadores")
+                            Send NavigatePathBegin of ghoWebApp oSelectEntrenador False
+                            Case Break
+                        Case (sId = "posiciones")
+                            Send NavigatePathBegin of ghoWebApp oSelectPosicion False
+                            Case Break
+                    Case End
+                End_Procedure
+            End_Object
+
             Object oHorizontalBreadcrumb is a cWebBreadcrumb
                 WebSetResponsive pbRender rmMobile to False
             End_Object         
