@@ -965,3 +965,109 @@ div.WebCon_TopLabel.WebCon_FloatEnabled > label.WebCon_Float {
     font-weight: 900;
     text-align: center;
 }
+
+/* Hamburguesa solo en el movil: en el ordenador ya esta la barra.
+   580 px es el limite que usa DataFlex para el modo movil
+   (MobRuleController.js), el mismo con el que se oculta la barra. */
+@media (min-width: 580px) {
+    .HeaderPanel .WebMenuButton {
+        display: none !important;
+    }
+}
+
+/* ---------- 31. Menu desplegable (hamburguesa del movil) ----------
+   cWebMenuButton abre un WebMenuList, que Df_Material pinta en blanco.
+   Mismo estilo que los submenus de la barra: tarjeta oscura con borde
+   dorado y franja dorada al pasar el raton. */
+.WebMenuList.WebControl > .WebCon_Inner {
+    background: #263238 !important;
+    border: 1px solid #fbc02d !important;
+    border-radius: 12px !important;
+    overflow: hidden;
+}
+
+/* Titulo "MENU" en dorado con una linea debajo */
+.WebMenuList .WebML_Title {
+    border-bottom: 1px solid #37474f;
+}
+.WebMenuList .WebML_Caption {
+    color: #fbc02d !important;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+/* Opciones en blanco */
+.WebMenuList li {
+    border-left: 3px solid transparent;
+}
+.WebMenuList li a {
+    color: #ffffff !important;
+    font-weight: 700;
+}
+
+/* Al pasar el raton: fondo gris oscuro, franja y texto dorados */
+.WebMenuList li:hover,
+.WebMenuList li.WebML_Item.Web_Enabled:hover,
+.WebMenuList li.WebML_Item.WebML_Back:hover {
+    background-color: #37474f !important;
+    border-left-color: #fbc02d;
+}
+.WebMenuList li.WebML_Item.Web_Enabled:hover a,
+.WebMenuList li.WebML_Item.WebML_Back:hover a {
+    color: #fbc02d !important;
+}
+
+/* Flechas de submenu y de volver en dorado */
+.WebMenuList li.WebItm_HasSub:before,
+.WebMenuList .WebML_Back:before {
+    color: #fbc02d !important;
+}
+
+/* Linea separadora entre una opcion y la siguiente */
+.WebMenuList li + li {
+    border-top: 1px solid #37474f;
+}
+
+/* Esquinas: el panel flotante que contiene el menu (WebFlPnl) es blanco
+   y asomaba por las esquinas redondeadas. Solo el que tiene un WebMenuList. */
+.WebFlPnl:has(.WebMenuList) .WebContainer {
+    background-color: transparent !important;
+    box-shadow: none !important;
+}
+
+/* Iconos de las opciones (mismos circulos de colores que la barra).
+   Cada opcion lleva su clase (psCSSClass en WebApp.src) y el icono se
+   dibuja delante del texto con ::before. No se usa HTML en el texto porque
+   DataFlex borra el primer "&" (atajos de teclado) y rompe los emojis. */
+.WebMenuList li[class*="MH_"] > div > a::before {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    margin-right: 10px;
+    border: 2px solid #ffffff;
+    border-radius: 50%;
+    font-size: 14px;
+    line-height: 1;
+    vertical-align: middle;
+}
+.WebMenuList li.MH_Inicio      > div > a::before { content: "\1F3E0"; background-color: #ffffff; }
+.WebMenuList li.MH_Competicion > div > a::before { content: "\1F3C6"; background-color: #2e7d32; }
+.WebMenuList li.MH_Liga        > div > a::before { content: "\1F3C6"; background-color: #2e7d32; }
+.WebMenuList li.MH_Equipo      > div > a::before { content: "\1F455"; background-color: #212121; }
+.WebMenuList li.MH_Plantillas  > div > a::before { content: "\1F465"; background-color: #fbc02d; }
+.WebMenuList li.MH_Jugador     > div > a::before { content: "\1F45F"; background-color: #fbc02d; }
+.WebMenuList li.MH_Entrenador  > div > a::before { content: "\1F4CB"; background-color: #c62828; }
+.WebMenuList li.MH_Posicion    > div > a::before { content: "\26BD";  background-color: #1a237e; }
+.WebMenuList li.MH_Salir       > div > a::before { content: "\1F6AA"; background-color: #546e7a; }
+
+/* "Back" lo escribe DataFlex en ingles (traduccion interna del framework):
+   se oculta y se muestra "Volver" en su lugar */
+.WebMenuList .WebML_Item.WebML_Back a {
+    font-size: 0 !important;
+}
+.WebMenuList .WebML_Item.WebML_Back a::after {
+    content: "Volver";
+    font-size: 15px;
+}

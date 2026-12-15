@@ -7,7 +7,7 @@ GroupCount=1
 HorizontalGroups=1
 [TabGroup0]
 GroupSize=40
-SelectedTab=0
+SelectedTab=1
 [Window0]
 Filename=Workspace Dashboard
 ViewType=101
@@ -16,4 +16,15 @@ Left=0
 Bottom=408
 Right=959
 TabIndex=0
+TabGroup=0
+[Window1]
+Filename=C:\DataFlexProjects\FutbolWebApp\AppSrc\WebApp.src
+ViewType=1
+Top=21
+Left=0
+Bottom=408
+Right=959
+CursorLine=405
+CursorColumn=27
+TabIndex=1
 TabGroup=0

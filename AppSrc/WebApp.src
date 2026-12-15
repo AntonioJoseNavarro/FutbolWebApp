@@ -61,11 +61,15 @@ Object oWebApp is a cWebApp
             
             Object oMenuButton is a cWebMenuButton
                 Set piMenuHeight to 500
+                // Menu en espanol y con las mismas opciones que la barra horizontal.
+                // Los iconos se ponen con CSS (psCSSClass de cada opcion, seccion 31)
+                Set psMenuRootCaption to "Menú"
 
                 Object oDashboard_itm is a cWebMenuItem
                     // Menu horizontal: "Inicio" en vez de "Dashboard"
                     Set psCaption to "Inicio"
-                    
+                    Set psCSSClass to "MH_Inicio"
+
                     WebRegisterPath ntNavigateBegin oDashboard
 
                     Procedure OnClick
@@ -73,22 +77,14 @@ Object oWebApp is a cWebApp
                     End_Procedure
                 End_Object
 
-                Object oViewMenu is a cWebMenuItem
-                    Set psCaption to C_$View
-
-                    Object oPosicionItem1 is a cWebMenuItem
-                        Set psCaption to "Posición"
-
-                        WebRegisterPath ntNavigateBegin oSelectPosicion
-
-                        Procedure OnClick
-                            Forward Send OnClick
-                                Send NavigatePath
-                        End_Procedure
-                    End_Object
+                // Competicion: Ligas y Equipos (como en la barra)
+                Object oCompeticionMenu is a cWebMenuItem
+                    Set psCaption to "Competición"
+                    Set psCSSClass to "MH_Competicion"
 
                     Object oLigaItem1 is a cWebMenuItem
-                        Set psCaption to "Liga"
+                        Set psCaption to "Ligas"
+                        Set psCSSClass to "MH_Liga"
 
                         WebRegisterPath ntNavigateBegin oSelectLiga
 
@@ -99,7 +95,8 @@ Object oWebApp is a cWebApp
                     End_Object
 
                     Object oEquipoItem1 is a cWebMenuItem
-                        Set psCaption to "Equipo"
+                        Set psCaption to "Equipos"
+                        Set psCSSClass to "MH_Equipo"
 
                         WebRegisterPath ntNavigateBegin oSelectEquipo
 
@@ -108,20 +105,16 @@ Object oWebApp is a cWebApp
                                 Send NavigatePath
                         End_Procedure
                     End_Object
+                End_Object
 
-                    Object oEntrenadorItem1 is a cWebMenuItem
-                        Set psCaption to "Entrenador"
-
-                        WebRegisterPath ntNavigateBegin oSelectEntrenador
-
-                        Procedure OnClick
-                            Forward Send OnClick
-                                Send NavigatePath
-                        End_Procedure
-                    End_Object
+                // Plantillas: Jugadores y Entrenadores (como en la barra)
+                Object oPlantillasMenu is a cWebMenuItem
+                    Set psCaption to "Plantillas"
+                    Set psCSSClass to "MH_Plantillas"
 
                     Object oJugadorItem1 is a cWebMenuItem
-                        Set psCaption to "Jugador"
+                        Set psCaption to "Jugadores"
+                        Set psCSSClass to "MH_Jugador"
 
                         WebRegisterPath ntNavigateBegin oSelectJugador
 
@@ -130,10 +123,35 @@ Object oWebApp is a cWebApp
                                 Send NavigatePath
                         End_Procedure
                     End_Object
+
+                    Object oEntrenadorItem1 is a cWebMenuItem
+                        Set psCaption to "Entrenadores"
+                        Set psCSSClass to "MH_Entrenador"
+
+                        WebRegisterPath ntNavigateBegin oSelectEntrenador
+
+                        Procedure OnClick
+                            Forward Send OnClick
+                                Send NavigatePath
+                        End_Procedure
+                    End_Object
+                End_Object
+
+                Object oPosicionItem1 is a cWebMenuItem
+                    Set psCaption to "Posiciones"
+                    Set psCSSClass to "MH_Posicion"
+
+                    WebRegisterPath ntNavigateBegin oSelectPosicion
+
+                    Procedure OnClick
+                        Forward Send OnClick
+                            Send NavigatePath
+                    End_Procedure
                 End_Object
 
                 Object oSignOut_itm is a cWebMenuItem
-                    Set psCaption to C_$LogOut
+                    Set psCaption to "Cerrar sesión"
+                    Set psCSSClass to "MH_Salir"
 
                     Procedure OnClick
                         Send RequestLogOut of ghoWebSessionManager
@@ -169,9 +187,7 @@ Object oWebApp is a cWebApp
                 Move (hoTop=0 or hoTop=hoDflt) to bTop
                 
                 WebSet pbRender of oBackButton to (not(bTop) and eMode >= rmMobile)
-                // Menu horizontal: en ordenador ya esta la barra, asi que la
-                // hamburguesa solo se muestra en movil (en la vista principal)
-                WebSet pbRender of oMenuButton to (bTop and eMode >= rmMobile)
+                WebSet pbRender of oMenuButton to (bTop or eMode < rmMobile)
             End_Procedure
 
         End_Object
