@@ -18,6 +18,8 @@ Open liga
 Open equipo
 Open entrenador
 Open jugador
+// Fase 4 (cara a cara): posiciones asignadas a cada jugador
+Open jugadorposicion
 
 Object oDashboard is a cWebView
 
@@ -49,6 +51,14 @@ Object oDashboard is a cWebView
         Object oPartido is a cWebHtmlBox
             Set piColumnSpan to 0
             Set psHtml to ''
+            // Fase 4: boton "Otro partido" (data-ServerOnClick="otro")
+            Set pbServerOnClick to True
+
+            Procedure OnClick String sId String sParam
+                If (sId = "otro") Begin
+                    Send SortearPartido
+                End
+            End_Procedure
         End_Object
     
     End_Object
@@ -147,11 +157,80 @@ Object oDashboard is a cWebView
                          '<div class="Partido_Entrenador">' + htmlEncode(NombreEntrenador(Self, iEquipoID)) + '</div></div>')
     End_Function
 
+    // Fase 4: datos del cara a cara de un equipo, recorriendo sus jugadores
+    // por el Index 3 de jugador (EquipoID + ID):
+    // - iJug: numero de jugadores
+    // - iNac: nacionalidades distintas
+    // - iPos: jugadores con al menos una posicion asignada (jugadorposicion,
+    //   Index 2: JugadorID + PosicionID)
+    Procedure ContarEquipo Integer iEquipoID Integer ByRef iJug Integer ByRef iNac Integer ByRef iPos
+        String[] aNac
+        String sNac
+        Integer iJugadorID
+        Boolean bTienePos
+
+        Move 0 to iJug
+        Move 0 to iPos
+
+        Clear jugador
+        Move iEquipoID to jugador.EquipoID
+        Find GE jugador by Index.3
+        While ((Found) and (jugador.EquipoID = iEquipoID))
+            Increment iJug
+            Move jugador.ID to iJugadorID
+
+            // Nacionalidad nueva para este equipo
+            Move (Trim(jugador.Nacionalidad)) to sNac
+            If ((sNac <> "") and (SearchArray(sNac, aNac) = -1)) Begin
+                Move sNac to aNac[SizeOfArray(aNac)]
+            End
+
+            // Tiene alguna posicion asignada?
+            Clear jugadorposicion
+            Move iJugadorID to jugadorposicion.JugadorID
+            Find GE jugadorposicion by Index.2
+            Move ((Found) and (jugadorposicion.JugadorID = iJugadorID)) to bTienePos
+            If (bTienePos) Begin
+                Increment iPos
+            End
+
+            Find GT jugador by Index.3
+        Loop
+
+        Move (SizeOfArray(aNac)) to iNac
+    End_Procedure
+
+    // Fase 4: una fila del cara a cara (etiqueta, numeros y barra repartida)
+    Function FilaCaraHtml String sEtiqueta Integer iA Integer iB Returns String
+        Integer iTotal iPorcA iPorcB
+        String sA sB sPorcA sPorcB
+
+        Move (iA + iB) to iTotal
+        Move 0 to iPorcA
+        Move 0 to iPorcB
+        If (iTotal > 0) Begin
+            Move (iA * 100 / iTotal) to iPorcA
+            Move (100 - iPorcA) to iPorcB
+        End
+
+        Move iA to sA
+        Move iB to sB
+        Move iPorcA to sPorcA
+        Move iPorcB to sPorcB
+
+        Function_Return ('<div class="Cara_Etiqueta">' + sEtiqueta + '</div>' + ;
+                         '<div class="Cara_Fila"><span class="Cara_Num">' + sA + '</span>' + ;
+                         '<div class="Cara_Barra"><div class="Cara_Izq" style="width:' + sPorcA + '%"></div>' + ;
+                         '<div class="Cara_Der" style="width:' + sPorcB + '%"></div></div>' + ;
+                         '<span class="Cara_Num">' + sB + '</span></div>')
+    End_Function
+
     // Sortea dos equipos distintos de la misma liga y dibuja el partido
     Procedure SortearPartido
         Integer[] aIds aLigas aCandidatos aRivales
         String[] aNombres
         Integer iN i j iMismaLiga iA iB iLigaID
+        Integer iJugA iNacA iPosA iJugB iNacB iPosB
         String sLiga sPais sHtml
 
         // 1. Todos los equipos (ID, nombre y liga)
@@ -207,13 +286,29 @@ Object oDashboard is a cWebView
             Move (Trim(liga.Pais))   to sPais
         End
 
-        // 5. HTML del partido
+        // 5. Datos del cara a cara (fase 4)
+        Send ContarEquipo aIds[iA] (&iJugA) (&iNacA) (&iPosA)
+        Send ContarEquipo aIds[iB] (&iJugB) (&iNacB) (&iPosB)
+
+        // 6. HTML del partido
+        // Equipos a los lados y, en el centro, el VS con el cara a cara debajo
         Move ('<div class="Partido">' + ;
               '<div class="Partido_Cab">PARTIDO DEL D&Iacute;A ' + LigaHtml(sPais, sLiga) + '</div>' + ;
               '<div class="Partido_Cuerpo">' + ;
               EquipoPartidoHtml(Self, aIds[iA], aNombres[iA]) + ;
-              '<div class="Partido_VS">VS</div>' + ;
+              '<div class="Partido_Centro"><div class="Partido_VS">VS</div>') to sHtml
+
+        Move (sHtml + '<div class="Cara">' + ;
+              '<div class="Cara_Titulo">CARA A CARA</div>' + ;
+              FilaCaraHtml(Self, "Jugadores", iJugA, iJugB) + ;
+              FilaCaraHtml(Self, "Nacionalidades distintas", iNacA, iNacB) + ;
+              FilaCaraHtml(Self, "Con posici&oacute;n asignada", iPosA, iPosB) + ;
+              '</div></div>' + ;
               EquipoPartidoHtml(Self, aIds[iB], aNombres[iB]) + ;
+              '</div>') to sHtml
+
+        Move (sHtml + '<div class="Partido_Pie">' + ;
+              '<span class="Partido_Boton" data-ServerOnClick="otro">&#128260; Otro partido</span>' + ;
               '</div></div>') to sHtml
 
         Send UpdateHTML of oPartido sHtml
