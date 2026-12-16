@@ -17,6 +17,7 @@ Register_Object oZoomEquipo
 Register_Object oZoomEntrenador
 Register_Object oZoomJugador
 Register_Object oSelectJugadorPosicion
+Register_Object oSubirFiles
 
 Object oApplication is a cApplication
     Object oConnection is a cConnection
@@ -142,6 +143,19 @@ Object oWebApp is a cWebApp
                     Set psCSSClass to "MH_Posicion"
 
                     WebRegisterPath ntNavigateBegin oSelectPosicion
+
+                    Procedure OnClick
+                        Forward Send OnClick
+                            Send NavigatePath
+                    End_Procedure
+                End_Object
+
+                // Sprint 6: vista para subir PDFs (carpetas blanco y negro)
+                Object oSubirFilesItem1 is a cWebMenuItem
+                    Set psCaption to "Subir PDFs"
+                    Set psCSSClass to "MH_Pdf"
+
+                    WebRegisterPath ntNavigateBegin oSubirFiles
 
                     Procedure OnClick
                         Forward Send OnClick
@@ -289,6 +303,9 @@ Object oWebApp is a cWebApp
                     If ((hoTop = oSelectPosicion) or (hoTop = oZoomPosicion)) Begin
                         Function_Return "posiciones"
                     End
+                    If (hoTop = oSubirFiles) Begin
+                        Function_Return "pdfs"
+                    End
                     Function_Return "inicio"
                 End_Function
 
@@ -335,6 +352,10 @@ Object oWebApp is a cWebApp
                     Move (sHtml + '<div class="MB_Item' + ClaseActiva(Self, "posiciones", sSeccion) + '" data-ServerOnClick="posiciones">' + ;
                           '<span class="MB_Icono MB_Posicion">&#9917;</span>Posiciones</div>') to sHtml
 
+                    // Sprint 6: subir PDFs
+                    Move (sHtml + '<div class="MB_Item' + ClaseActiva(Self, "pdfs", sSeccion) + '" data-ServerOnClick="pdfs">' + ;
+                          '<span class="MB_Icono MB_Pdf">&#128196;</span>Subir PDFs</div>') to sHtml
+
                     Move (sHtml + '</div>') to sHtml
 
                     Send UpdateHTML sHtml
@@ -372,6 +393,9 @@ Object oWebApp is a cWebApp
                         Case (sId = "posiciones")
                             Send NavigatePathBegin of ghoWebApp oSelectPosicion False
                             Case Break
+                        Case (sId = "pdfs")
+                            Send NavigatePathBegin of ghoWebApp oSubirFiles False
+                            Case Break
                     Case End
                 End_Procedure
             End_Object
@@ -399,6 +423,7 @@ Object oWebApp is a cWebApp
     Use ZoomJugador.wo
     Use SelectJugador.wo
     Use SelectJugadorPosicion.wo
+    Use SubirFiles.wo
     Set phoDefaultView to oDashboard
 
 End_Object

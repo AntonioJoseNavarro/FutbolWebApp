@@ -1,0 +1,135 @@
+﻿// C:\DataFlexProjects\FutbolWebApp\AppSrc\SubirFiles.wo
+// Sprint 6: subida de PDFs a las carpetas "blanco" y "negro" del proyecto
+//
+
+Use cWebView.pkg
+Use cWebGroup.pkg
+Use cWebLabel.pkg
+Use cWebFileUploadButton.pkg
+Use cWebDragDropFileHelper.pkg
+
+Object oSubirFiles is a cWebView
+    Set psCaption to "Subir PDFs"
+    Set peViewType to vtUndefined
+    Set pbShowCaption to False
+    Set piColumnCount to 12
+    Set piMaxWidth to 1024
+
+    // Ruta completa de una carpeta del proyecto (blanco o negro), acabada en "\"
+    Function CarpetaPdf String sCarpeta Returns String
+        String sHome
+
+        Get psHome of (phoWorkspace(ghoApplication)) to sHome
+        If (Right(sHome, 1) <> "\") Begin
+            Move (sHome + "\") to sHome
+        End
+
+        Function_Return (sHome + sCarpeta + "\")
+    End_Function
+
+    // Validacion: solo se aceptan PDFs (extension .pdf y tipo application/pdf)
+    Function EsPdf String sFileName String sMime Returns Boolean
+        If (Lowercase(Right(sFileName, 4)) <> ".pdf") Begin
+            Function_Return False
+        End
+        If ((sMime <> "") and (Lowercase(sMime) <> "application/pdf")) Begin
+            Function_Return False
+        End
+        Function_Return True
+    End_Function
+
+    // Ruta donde se guarda el archivo, o "" para cancelar la subida si no es PDF
+    Function RutaSubida String sFileName String sMime String sCarpeta Returns String
+        Boolean bPdf
+
+        Get EsPdf sFileName sMime to bPdf
+        If (not(bPdf)) Begin
+            Send ShowInfoBox ('"' + sFileName + '" no es un PDF. Solo se pueden subir archivos PDF.') "Archivo no válido"
+            Function_Return ""
+        End
+
+        Function_Return (CarpetaPdf(Self, sCarpeta) + sFileName)
+    End_Function
+
+    // Boton para subir PDFs a la carpeta "blanco"
+    Object oSubirBtn is a cWebFileUploadButton
+        Set piColumnSpan to 4
+        Set psCaption to "Subir PDF a blanco"
+        Set psCSSClass to "BotonPdf"
+        // Sin psAccept: el filtro del navegador quita los archivos que no son PDF
+        // antes de enviarlos y DataFlex da el error 999. La validacion se hace
+        // en el servidor (RutaSubida), que avisa con un mensaje en espanol.
+
+        Function OnFileUpload String sFileName BigInt iBytes String sMime Returns String
+            String sRuta
+            Get RutaSubida sFileName sMime "blanco" to sRuta
+            Function_Return sRuta
+        End_Function
+
+        Procedure OnFileFinished String sFileName String sLocalPath
+            Forward Send OnFileFinished sFileName sLocalPath
+            Send ShowInfoBox ('"' + sFileName + '" guardado en la carpeta blanco.') "PDF subido"
+        End_Procedure
+    End_Object
+
+    // Zona para arrastrar PDFs a la carpeta "blanco"
+    Object oGrupoBlanco is a cWebGroup
+        Set piColumnSpan to 6
+        Set piColumnIndex to 0
+        Set psCaption to "Carpeta blanco"
+        Set psCSSClass to "ZonaPdf ZonaBlanco"
+
+        Object oTextoBlanco is a cWebLabel
+            Set piColumnSpan to 0
+            Set psCaption to "Arrastra aquí los PDFs para guardarlos en la carpeta blanco"
+            Set psCSSClass to "TextoZona"
+        End_Object
+    End_Object
+
+    // Zona para arrastrar PDFs a la carpeta "negro"
+    Object oGrupoNegro is a cWebGroup
+        Set piColumnSpan to 6
+        Set piColumnIndex to 6
+        Set psCaption to "Carpeta negro"
+        Set psCSSClass to "ZonaPdf ZonaNegro"
+
+        Object oTextoNegro is a cWebLabel
+            Set piColumnSpan to 0
+            Set psCaption to "Arrastra aquí los PDFs para guardarlos en la carpeta negro"
+            Set psCSSClass to "TextoZona"
+        End_Object
+    End_Object
+
+    // Arrastrar archivos: los dos grupos son zonas donde soltar
+    Object oDragDropFileHelper is a cWebDragDropFileHelper
+        Send RegisterDropTarget oGrupoBlanco C_WebDropOnControl
+        Send RegisterDropTarget oGrupoNegro C_WebDropOnControl
+
+        // Se llama por cada archivo soltado: segun el grupo, blanco o negro
+        Function OnFileDrop String sFileName BigInt iBytes String sMime Handle hoDropTarget WebDropPosition eDropPosition Returns String
+            String sRuta
+
+            If (hoDropTarget = oGrupoNegro) Begin
+                Get RutaSubida sFileName sMime "negro" to sRuta
+            End
+            Else Begin
+                Get RutaSubida sFileName sMime "blanco" to sRuta
+            End
+
+            Function_Return sRuta
+        End_Function
+
+        Procedure OnFileFinished String sFileName String sLocalPath
+            String sCarpeta
+
+            Forward Send OnFileFinished sFileName sLocalPath
+
+            Move "blanco" to sCarpeta
+            If (Pos("\negro\", Lowercase(sLocalPath)) > 0) Begin
+                Move "negro" to sCarpeta
+            End
+            Send ShowInfoBox ('"' + sFileName + '" guardado en la carpeta ' + sCarpeta + '.') "PDF subido"
+        End_Procedure
+    End_Object
+
+End_Object

@@ -26,7 +26,7 @@ Este es mi trabajo de practicas de DataFlex,en el cual sincronizo la base de dat
 4. He llevado a MySQL las tablas embebidas que vienen por defecto: `CodeType`, `CodeMast`, `WebAppSession`, `WebAppUser`, `WebAppServerProps` y `DFLastID`.
 5. He traído a DataFlex las tablas de MySQL (`entrenador`, `equipo`, `jugador`, `jugadorposicion`, `liga` y `posicion`), con sus 5 relaciones y sus Data Dictionaries.
 6. He creado las vistas **Select** y **Zoom** de `posicion`, `liga`, `equipo`, `entrenador` y `jugador`.
-7. He añadido en `Dashboard.wo` una tarjeta para cada una de esas tablas.
+7. He añadido en `Dashboard.wo` una tarjeta para cada una de esas tablas. Más adelante las tarjetas se sustituyeron por el menú horizontal y la nueva página de Inicio (ver `README_Mejoras.md`).
 
 Además, como extra, le he dado a la aplicación un aspecto con temática de fútbol (lo explico más abajo).
 
@@ -71,7 +71,7 @@ He puesto todos los estilos en `AppHtml/CssStyle/application.css`, sin tocar el 
 
 - He cambiado la paleta del tema de azul a verde usando sus variables CSS.
 - He puesto un fondo de césped a franjas en todas las pantallas.
-- El Dashboard tiene tarjetas de colores, cada una con su icono.
+- El Dashboard tenía tarjetas de colores, cada una con su icono (ahora sustituidas por la página de Inicio, ver `README_Mejoras.md`).
 - Las listas y las fichas tienen un estilo de "marcador nocturno".
 - He añadido **banderas** en la nacionalidad de jugadores y entrenadores y en el país de las ligas. Las imágenes se cargan de [flagcdn.com](https://flagcdn.com), así que hace falta conexión a internet para verlas.
 - Cada posición tiene su **icono**.
