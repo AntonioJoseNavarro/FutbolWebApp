@@ -866,6 +866,7 @@ div.WebCon_TopLabel.WebCon_FloatEnabled > label.WebCon_Float {
 .MenuBarra .MB_Equipo     { background-color: #212121; }
 .MenuBarra .MB_Entrenador { background-color: #c62828; }
 .MenuBarra .MB_Jugador    { background-color: #fbc02d; }
+.MenuBarra .MB_Pdf        { background-color: #e53935; } /* Sprint 6: subir PDFs */
 
 /* Flecha de las opciones con submenu: gira al abrirse */
 .MenuBarra .MB_Flecha {
@@ -1060,6 +1061,7 @@ div.WebCon_TopLabel.WebCon_FloatEnabled > label.WebCon_Float {
 .WebMenuList li.MH_Jugador     > div > a::before { content: "\1F45F"; background-color: #fbc02d; }
 .WebMenuList li.MH_Entrenador  > div > a::before { content: "\1F4CB"; background-color: #c62828; }
 .WebMenuList li.MH_Posicion    > div > a::before { content: "\26BD";  background-color: #1a237e; }
+.WebMenuList li.MH_Pdf         > div > a::before { content: "\1F4C4"; background-color: #e53935; } /* Sprint 6 */
 .WebMenuList li.MH_Salir       > div > a::before { content: "\1F6AA"; background-color: #546e7a; }
 
 /* "Back" lo escribe DataFlex en ingles (traduccion interna del framework):
@@ -1365,4 +1367,161 @@ div.WebCon_TopLabel.WebCon_FloatEnabled > label.WebCon_Float {
 }
 .Dashboard .Partido_Boton:active {
     transform: scale(0.97);
+}
+
+/* ---------- 36. Filtros de las vistas Select (Sprint 6) ----------
+   Botones Filtrar y Quitar filtros a la altura de los desplegables
+   (los desplegables llevan la etiqueta encima, de 31 px).
+   Filtrar: dorado (accion principal).
+   Quitar filtros: solo borde dorado (accion secundaria). */
+.WebButton.FiltroBoton button {
+    margin-top: 31px !important;
+    height: 30px !important;
+    min-height: 0 !important;
+    padding: 0 12px !important;
+    line-height: 26px !important;
+    border-radius: 15px !important;
+    font-weight: bold !important;
+    font-size: 14px !important;
+    letter-spacing: 0.5px;
+    transition: transform 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+}
+.WebButton.FiltroPrincipal button {
+    background-color: #fbc02d !important;
+    color: #1b5e20 !important;
+    border: 2px solid #fbc02d !important;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35) !important;
+}
+.WebButton.FiltroPrincipal button:before {
+    content: "\1F50D";
+    margin-right: 6px;
+    display: inline-block;
+    line-height: 1;
+    vertical-align: middle;
+    position: relative;
+    top: -1px;
+}
+.WebButton.FiltroSecundario button {
+    background-color: transparent !important;
+    color: #fbc02d !important;
+    border: 2px solid #fbc02d !important;
+    box-shadow: none !important;
+}
+.WebButton.FiltroSecundario button:before {
+    content: "\2715";
+    margin-right: 6px;
+    display: inline-block;
+    line-height: 1;
+    vertical-align: middle;
+    position: relative;
+    top: -1px;
+}
+.WebButton.FiltroPrincipal button:hover {
+    background-color: #f9a825 !important;
+    transform: translateY(-2px);
+}
+.WebButton.FiltroSecundario button:hover {
+    background-color: rgba(251, 192, 45, 0.15) !important;
+    transform: translateY(-2px);
+}
+
+/* En el movil los botones van debajo de los desplegables: sin hueco de etiqueta */
+@media (max-width: 579px) {
+    .WebButton.FiltroBoton button {
+        margin-top: 8px !important;
+    }
+}
+
+/* ---------- 37. Subir PDFs (Sprint 6) ----------
+   El boton de subida dibuja al arrastrar un recuadro "DROP FILES!" (texto
+   interno de DataFlex, en ingles). Se oculta: para arrastrar estan las zonas. */
+.WebDropZone {
+    display: none !important;
+}
+
+/* Boton "Subir PDF a blanco": dorado, como Filtrar */
+.WebButton.BotonPdf button {
+    min-height: 38px !important;
+    border-radius: 19px !important;
+    background-color: #fbc02d !important;
+    color: #1b5e20 !important;
+    border: 2px solid #fbc02d !important;
+    font-weight: bold !important;
+    font-size: 14px !important;
+    letter-spacing: 0.5px;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35) !important;
+    transition: transform 0.15s ease, background-color 0.15s ease;
+}
+.WebButton.BotonPdf button:before {
+    content: "\1F4E4";
+    margin-right: 8px;
+    display: inline-block;
+    line-height: 1;
+    vertical-align: middle;
+    position: relative;
+    top: -1px;
+}
+.WebButton.BotonPdf button:hover {
+    background-color: #f9a825 !important;
+    transform: translateY(-2px);
+}
+
+/* Zonas para arrastrar: borde discontinuo (zona de "suelta aqui") */
+.WebGroup.ZonaPdf > .WebCon_Inner > div > .WebContainer {
+    border: 3px dashed #fbc02d !important;
+    border-radius: 14px !important;
+    box-shadow: none !important;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+.WebGroup.ZonaPdf > .WebCon_Inner > div > .WebGrp_Caption {
+    font-weight: bold !important;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+/* Carpeta blanco: tonos claros */
+.WebGroup.ZonaBlanco > .WebCon_Inner > div > .WebContainer {
+    background-color: #f5f5f5 !important;
+    border-color: #9e9e9e !important;
+}
+.WebGroup.ZonaBlanco > .WebCon_Inner > div > .WebGrp_Caption,
+.WebGroup.ZonaBlanco .WebLabel.TextoZona,
+.WebGroup.ZonaBlanco .WebLabel.TextoZona div {
+    color: #263238 !important;
+}
+
+/* Carpeta negro: tonos oscuros */
+.WebGroup.ZonaNegro > .WebCon_Inner > div > .WebContainer {
+    background-color: #111111 !important;
+    border-color: #fbc02d !important;
+}
+.WebGroup.ZonaNegro > .WebCon_Inner > div > .WebGrp_Caption,
+.WebGroup.ZonaNegro .WebLabel.TextoZona,
+.WebGroup.ZonaNegro .WebLabel.TextoZona div {
+    color: #fbc02d !important;
+}
+
+/* Texto centrado con un icono grande de documento encima */
+.WebLabel.TextoZona,
+.WebLabel.TextoZona div {
+    text-align: center !important;
+    font-size: 15px !important;
+}
+.WebLabel.TextoZona > div::before {
+    content: "\1F4C4";
+    display: block;
+    font-size: 40px;
+    margin: 4px 0 10px;
+}
+
+/* Al pasar un archivo por encima: se ilumina la zona (en vez del borde naranja) */
+.WebGroup.ZonaPdf.WebCon_DropZone {
+    outline: none !important;
+}
+.WebGroup.ZonaPdf.WebCon_DragHover > .WebCon_Inner {
+    background: transparent !important;
+}
+.WebGroup.ZonaPdf.WebCon_DragHover > .WebCon_Inner > div > .WebContainer {
+    background-color: rgba(251, 192, 45, 0.30) !important;
+    border-style: solid !important;
 }
