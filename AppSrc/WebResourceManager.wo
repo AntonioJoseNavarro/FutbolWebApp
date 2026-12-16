@@ -1,4 +1,20 @@
 Use cWebResourceManager.pkg
 
 Object oWebResourceManager is a cWebResourceManager
+
+    // Sprint 6: carpetas del proyecto donde se pueden subir PDFs
+    // (por seguridad, DataFlex solo deja subir a carpetas registradas)
+    Procedure End_Construct_Object
+        String sHome
+        Forward Send End_Construct_Object
+
+        Get psHome of (phoWorkspace(ghoApplication)) to sHome
+        If (Right(sHome, 1) <> "\") Begin
+            Move (sHome + "\") to sHome
+        End
+
+        Send RegisterUploadFolder (sHome + "blanco")
+        Send RegisterUploadFolder (sHome + "negro")
+    End_Procedure
+
 End_Object
