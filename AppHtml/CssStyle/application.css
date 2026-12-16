@@ -1366,3 +1366,66 @@ div.WebCon_TopLabel.WebCon_FloatEnabled > label.WebCon_Float {
 .Dashboard .Partido_Boton:active {
     transform: scale(0.97);
 }
+
+/* ---------- 36. Filtros de las vistas Select (Sprint 6) ----------
+   Botones Filtrar y Quitar filtros a la altura de los desplegables
+   (los desplegables llevan la etiqueta encima, de 31 px).
+   Filtrar: dorado (accion principal).
+   Quitar filtros: solo borde dorado (accion secundaria). */
+.WebButton.FiltroBoton button {
+    margin-top: 31px !important;
+    height: 30px !important;
+    min-height: 0 !important;
+    padding: 0 12px !important;
+    line-height: 26px !important;
+    border-radius: 15px !important;
+    font-weight: bold !important;
+    font-size: 14px !important;
+    letter-spacing: 0.5px;
+    transition: transform 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+}
+.WebButton.FiltroPrincipal button {
+    background-color: #fbc02d !important;
+    color: #1b5e20 !important;
+    border: 2px solid #fbc02d !important;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35) !important;
+}
+.WebButton.FiltroPrincipal button:before {
+    content: "\1F50D";
+    margin-right: 6px;
+    display: inline-block;
+    line-height: 1;
+    vertical-align: middle;
+    position: relative;
+    top: -1px;
+}
+.WebButton.FiltroSecundario button {
+    background-color: transparent !important;
+    color: #fbc02d !important;
+    border: 2px solid #fbc02d !important;
+    box-shadow: none !important;
+}
+.WebButton.FiltroSecundario button:before {
+    content: "\2715";
+    margin-right: 6px;
+    display: inline-block;
+    line-height: 1;
+    vertical-align: middle;
+    position: relative;
+    top: -1px;
+}
+.WebButton.FiltroPrincipal button:hover {
+    background-color: #f9a825 !important;
+    transform: translateY(-2px);
+}
+.WebButton.FiltroSecundario button:hover {
+    background-color: rgba(251, 192, 45, 0.15) !important;
+    transform: translateY(-2px);
+}
+
+/* En el movil los botones van debajo de los desplegables: sin hueco de etiqueta */
+@media (max-width: 579px) {
+    .WebButton.FiltroBoton button {
+        margin-top: 8px !important;
+    }
+}
