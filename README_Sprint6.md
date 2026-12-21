@@ -2,7 +2,7 @@
 
 | Dato | Detalle |
 |---|---|
-| **Ramas** | `feature/sprint6-filtros`, `feature/validacion-firma-pdf` |
+| **Ramas** | `feature/sprint6-filtros`, `feature/validacion-firma-pdf`, `feature/carpeta-temporal-pdf` |
 
 Objetivo del sprint:
 1. Filtrar las listas de `SelectJugador` y `SelectEntrenador` por **nacionalidad**, **equipo** y **liga**.
@@ -10,12 +10,12 @@ Objetivo del sprint:
 
 Archivos propios modificados:
 - `AppSrc/SelectJugador.wo` y `AppSrc/SelectEntrenador.wo`: filtros.
-- `AppSrc/SubirFiles.wo`: vista nueva para subir PDFs y, después, validación por la firma `%PDF`.
-- `AppSrc/WebResourceManager.wo`: registro de las carpetas `blanco` y `negro`.
+- `AppSrc/SubirFiles.wo`: vista nueva para subir PDFs y, después, validación por la firma `%PDF` y subida a una carpeta temporal.
+- `AppSrc/WebResourceManager.wo`: registro de las carpetas de subida (al final, solo `temporal`).
 - `AppSrc/WebApp.src`: registro de la vista nueva y opción **Subir PDFs** en el menú.
 - `AppHtml/CssStyle/application.css`: secciones 36 (filtros) y 37 (Subir PDFs) e iconos del menú.
 - `.gitattributes`: los PDF se tratan como archivos binarios.
-- Carpetas nuevas `blanco` y `negro`, con un PDF de prueba cada una.
+- Carpetas nuevas `blanco` y `negro`, con un PDF de prueba cada una, y `temporal` con las subcarpetas `blanco` y `negro` (cada una con un archivo `.gitkeep` para que Git guarde la carpeta vacía).
 
 ---
 
@@ -77,6 +77,18 @@ La extensión y el MIME solo miran el nombre del archivo: el MIME lo saca el nav
 - Los dos `OnFileFinished` (botón y arrastrar) llaman a `ComprobarSubida`.
 - Así hay dos filtros: antes de subir, por el nombre (extensión y MIME), y después, por el contenido (firma).
 
+## 6. Carpeta temporal (`feature/carpeta-temporal-pdf`)
+En el punto 5 el archivo se guardaba directamente en `blanco` o `negro` y, si no era un PDF real, se borraba después. Ahora el archivo **nunca llega a la carpeta final** si no es un PDF real.
+
+- **Subcarpetas:** `temporal\blanco` y `temporal\negro`. Sirven para saber, al terminar la subida, a qué carpeta final va cada archivo.
+- **`RutaSubida`:** devuelve la ruta dentro de `temporal` (`temporal\blanco\nombre.pdf` o `temporal\negro\nombre.pdf`).
+- **`ComprobarSubida`:** lee la firma del archivo en `temporal`:
+  - Si no es `%PDF`, lo borra de `temporal` y avisa **"Archivo no válido"**.
+  - Si es `%PDF`, lo copia a `blanco` o `negro` con `CopyFile`, lo borra de `temporal` con `EraseFile` y avisa **"PDF subido"**.
+- **Más seguridad:** en `WebResourceManager.wo` solo se registra `temporal` con `RegisterUploadFolder`. Según la documentación de DataFlex, sus subcarpetas heredan el permiso. Así el navegador ya no puede subir nada directamente a `blanco` ni a `negro`; solo el programa mete ahí los PDFs, después de comprobarlos.
+- Las subcarpetas de `temporal` siempre se quedan vacías.
+- **Comprobación con el depurador de Studio:** con un punto de parada en la línea de `CopyFile`, al subir un PDF se ve en Locals que el archivo está en `temporal\blanco` (`sLocalPath`) y que va a `blanco` (`sDestino`). Al continuar, el archivo pasa a `blanco` y `temporal\blanco` queda vacía.
+
 ## Pruebas
 
 | Prueba | Resultado |
@@ -93,3 +105,6 @@ La extensión y el MIME solo miran el nombre del archivo: el MIME lo saca el nav
 | PDF renombrado a `.txt` | Se rechaza antes de subir, por la extensión |
 | `.txt` renombrado a `.pdf` | Se sube, pero no empieza por `%PDF`: se borra y avisa |
 | Barra horizontal: opción **Subir PDFs** | Se abre la vista y la opción queda marcada |
+| Botón con `porteria_blanca.pdf` (carpeta temporal) | Pasa por `temporal\blanco`, acaba en `blanco` y `temporal\blanco` queda vacía |
+| Arrastrar `porteria_negra.pdf` a **Carpeta negro** (carpeta temporal) | Pasa por `temporal\negro`, acaba en `negro` y `temporal\negro` queda vacía |
+| `.txt` renombrado a `.pdf` (carpeta temporal) | Se borra de `temporal` y no llega a `blanco` ni a `negro` |

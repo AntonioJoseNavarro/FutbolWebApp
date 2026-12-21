@@ -1,5 +1,6 @@
 ﻿// C:\DataFlexProjects\FutbolWebApp\AppSrc\SubirFiles.wo
 // Sprint 6: subida de PDFs a las carpetas "blanco" y "negro" del proyecto
+// Los PDFs se suben primero a "temporal" y solo pasan a blanco/negro si son reales
 //
 
 Use cWebView.pkg
@@ -16,7 +17,7 @@ Object oSubirFiles is a cWebView
     Set piColumnCount to 12
     Set piMaxWidth to 1024
 
-    // Ruta completa de una carpeta del proyecto (blanco o negro), acabada en "\"
+    // Ruta completa de una carpeta del proyecto (blanco, negro o temporal\...), acabada en "\"
     Function CarpetaPdf String sCarpeta Returns String
         String sHome
 
@@ -59,9 +60,11 @@ Object oSubirFiles is a cWebView
         Function_Return (sCabecera = "%PDF")
     End_Function
 
-    // Despues de subir: si el contenido no es un PDF real, se borra el archivo
+    // Despues de subir a "temporal": si el contenido no es un PDF real, se borra;
+    // si lo es, se mueve a la carpeta final (blanco o negro)
     Procedure ComprobarSubida String sFileName String sLocalPath String sCarpeta
         Boolean bFirma
+        String sDestino
 
         Get FirmaPdf sLocalPath to bFirma
         If (not(bFirma)) Begin
@@ -72,10 +75,16 @@ Object oSubirFiles is a cWebView
             Procedure_Return
         End
 
+        // PDF real: se copia a la carpeta final y se borra de "temporal"
+        Move (CarpetaPdf(Self, sCarpeta) + sFileName) to sDestino
+        CopyFile sLocalPath to sDestino
+        EraseFile sLocalPath
+
         Send ShowInfoBox ('"' + sFileName + '" guardado en la carpeta ' + sCarpeta + '.') "PDF subido"
     End_Procedure
 
-    // Ruta donde se guarda el archivo, o "" para cancelar la subida si no es PDF
+    // Ruta donde se sube el archivo (temporal\blanco o temporal\negro),
+    // o "" para cancelar la subida si no es PDF
     Function RutaSubida String sFileName String sMime String sCarpeta Returns String
         Boolean bPdf
 
@@ -85,7 +94,7 @@ Object oSubirFiles is a cWebView
             Function_Return ""
         End
 
-        Function_Return (CarpetaPdf(Self, sCarpeta) + sFileName)
+        Function_Return (CarpetaPdf(Self, "temporal\" + sCarpeta) + sFileName)
     End_Function
 
     // Boton para subir PDFs a la carpeta "blanco"
