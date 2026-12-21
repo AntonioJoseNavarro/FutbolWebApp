@@ -7,6 +7,7 @@ Use cWebGroup.pkg
 Use cWebLabel.pkg
 Use cWebFileUploadButton.pkg
 Use cWebDragDropFileHelper.pkg
+Use seq_chnl.pkg
 
 Object oSubirFiles is a cWebView
     Set psCaption to "Subir PDFs"
@@ -38,6 +39,42 @@ Object oSubirFiles is a cWebView
         Function_Return True
     End_Function
 
+    // Firma del archivo: un PDF real siempre empieza por los caracteres "%PDF".
+    // Se leen los 4 primeros bytes del archivo ya subido (en modo binario).
+    // Asi se detecta un .txt (u otro archivo) renombrado a .pdf.
+    Function FirmaPdf String sRuta Returns Boolean
+        Integer iCanal
+        String sCabecera
+
+        Move (Seq_New_Channel()) to iCanal
+        If (iCanal = DF_SEQ_CHANNEL_NOT_AVAILABLE) Begin
+            Function_Return False
+        End
+
+        Direct_Input Channel iCanal ("binary:" + sRuta)
+        Read_Block Channel iCanal sCabecera 4
+        Close_Input Channel iCanal
+        Send Seq_Release_Channel iCanal
+
+        Function_Return (sCabecera = "%PDF")
+    End_Function
+
+    // Despues de subir: si el contenido no es un PDF real, se borra el archivo
+    Procedure ComprobarSubida String sFileName String sLocalPath String sCarpeta
+        Boolean bFirma
+
+        Get FirmaPdf sLocalPath to bFirma
+        If (not(bFirma)) Begin
+            If (sLocalPath <> "") Begin
+                EraseFile sLocalPath
+            End
+            Send ShowInfoBox ('"' + sFileName + '" tiene extensión .pdf, pero su contenido no es un PDF real. Se ha eliminado.') "Archivo no válido"
+            Procedure_Return
+        End
+
+        Send ShowInfoBox ('"' + sFileName + '" guardado en la carpeta ' + sCarpeta + '.') "PDF subido"
+    End_Procedure
+
     // Ruta donde se guarda el archivo, o "" para cancelar la subida si no es PDF
     Function RutaSubida String sFileName String sMime String sCarpeta Returns String
         Boolean bPdf
@@ -68,7 +105,7 @@ Object oSubirFiles is a cWebView
 
         Procedure OnFileFinished String sFileName String sLocalPath
             Forward Send OnFileFinished sFileName sLocalPath
-            Send ShowInfoBox ('"' + sFileName + '" guardado en la carpeta blanco.') "PDF subido"
+            Send ComprobarSubida sFileName sLocalPath "blanco"
         End_Procedure
     End_Object
 
@@ -128,7 +165,7 @@ Object oSubirFiles is a cWebView
             If (Pos("\negro\", Lowercase(sLocalPath)) > 0) Begin
                 Move "negro" to sCarpeta
             End
-            Send ShowInfoBox ('"' + sFileName + '" guardado en la carpeta ' + sCarpeta + '.') "PDF subido"
+            Send ComprobarSubida sFileName sLocalPath sCarpeta
         End_Procedure
     End_Object
 
