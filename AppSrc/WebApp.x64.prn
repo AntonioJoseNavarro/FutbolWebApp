@@ -1,5 +1,5 @@
 Compiling Program: C:\DataFlexProjects\FutbolWebApp\AppSrc\WebApp.src
-Memory Available: 11727912960
+Memory Available: 11877453824
 1>Use AllWebAppClasses.pkg
 Using pre-compiled package ALLWEBAPPCLASSES.PKG
 Including file: AllWebAppClasses.x64.pkd    (C:\Program Files\DataFlex 25.0\Pkg\AllWebAppClasses.x64.pkd)
@@ -5754,6 +5754,7 @@ Including file: SubirFiles.wo    (C:\DataFlexProjects\FutbolWebApp\AppSrc\SubirF
 40890>>>Use cWebLabel.pkg
 40890>>>Use cWebFileUploadButton.pkg
 40890>>>Use cWebDragDropFileHelper.pkg
+40890>>>Use seq_chnl.pkg
 40890>>>
 40890>>>Object oSubirFiles is a cWebView
 40892>>>    Set psCaption to "Subir PDFs"
@@ -5788,120 +5789,160 @@ Including file: SubirFiles.wo    (C:\DataFlexProjects\FutbolWebApp\AppSrc\SubirF
 40915>>>        Function_Return True
 40916>>>    End_Function
 40917>>>
-40917>>>    // Ruta donde se guarda el archivo, o "" para cancelar la subida si no es PDF
-40917>>>    Function RutaSubida String sFileName String sMime String sCarpeta Returns String
-40920>>>        Boolean bPdf
+40917>>>    // Firma del archivo: un PDF real siempre empieza por los caracteres "%PDF".
+40917>>>    // Se leen los 4 primeros bytes del archivo ya subido (en modo binario).
+40917>>>    // Asi se detecta un .txt (u otro archivo) renombrado a .pdf.
+40917>>>    Function FirmaPdf String sRuta Returns Boolean
+40920>>>        Integer iCanal
+40920>>>        String sCabecera
 40920>>>
-40920>>>        Get EsPdf sFileName sMime to bPdf
-40921>>>        If (not(bPdf)) Begin
-40923>>>            Send ShowInfoBox ('"' + sFileName + '" no es un PDF. Solo se pueden subir archivos PDF.') "Archivo no válido"
-40924>>>            Function_Return ""
-40925>>>        End
-40925>>>>
-40925>>>
-40925>>>        Function_Return (CarpetaPdf(Self, sCarpeta) + sFileName)
-40926>>>    End_Function
-40927>>>
-40927>>>    // Boton para subir PDFs a la carpeta "blanco"
-40927>>>    Object oSubirBtn is a cWebFileUploadButton
-40929>>>        Set piColumnSpan to 4
-40930>>>        Set psCaption to "Subir PDF a blanco"
-40931>>>        Set psCSSClass to "BotonPdf"
-40932>>>        // Sin psAccept: el filtro del navegador quita los archivos que no son PDF
-40932>>>        // antes de enviarlos y DataFlex da el error 999. La validacion se hace
-40932>>>        // en el servidor (RutaSubida), que avisa con un mensaje en espanol.
-40932>>>
-40932>>>        Function OnFileUpload String sFileName BigInt iBytes String sMime Returns String
-40935>>>            String sRuta
-40935>>>            Get RutaSubida sFileName sMime "blanco" to sRuta
-40936>>>            Function_Return sRuta
-40937>>>        End_Function
-40938>>>
-40938>>>        Procedure OnFileFinished String sFileName String sLocalPath
-40941>>>            Forward Send OnFileFinished sFileName sLocalPath
-40943>>>            Send ShowInfoBox ('"' + sFileName + '" guardado en la carpeta blanco.') "PDF subido"
-40944>>>        End_Procedure
-40945>>>    End_Object
+40920>>>        Move (Seq_New_Channel()) to iCanal
+40921>>>        If (iCanal = DF_SEQ_CHANNEL_NOT_AVAILABLE) Begin
+40923>>>            Function_Return False
+40924>>>        End
+40924>>>>
+40924>>>
+40924>>>        Direct_Input Channel iCanal ("binary:" + sRuta)
+40926>>>        Read_Block Channel iCanal sCabecera 4
+40928>>>        Close_Input Channel iCanal
+40930>>>        Send Seq_Release_Channel iCanal
+40931>>>
+40931>>>        Function_Return (sCabecera = "%PDF")
+40932>>>    End_Function
+40933>>>
+40933>>>    // Despues de subir: si el contenido no es un PDF real, se borra el archivo
+40933>>>    Procedure ComprobarSubida String sFileName String sLocalPath String sCarpeta
+40936>>>        Boolean bFirma
+40936>>>
+40936>>>        Get FirmaPdf sLocalPath to bFirma
+40937>>>        If (not(bFirma)) Begin
+40939>>>            If (sLocalPath <> "") Begin
+40941>>>                EraseFile sLocalPath
+40942>>>>
+40942>>>            End
+40942>>>>
+40942>>>            Send ShowInfoBox ('"' + sFileName + '" tiene extensión .pdf, pero su contenido no es un PDF real. Se ha eliminado.') "Archivo no válido"
+40943>>>            Procedure_Return
+40944>>>        End
+40944>>>>
+40944>>>
+40944>>>        Send ShowInfoBox ('"' + sFileName + '" guardado en la carpeta ' + sCarpeta + '.') "PDF subido"
+40945>>>    End_Procedure
 40946>>>
-40946>>>    // Zona para arrastrar PDFs a la carpeta "blanco"
-40946>>>    Object oGrupoBlanco is a cWebGroup
-40948>>>        Set piColumnSpan to 6
-40949>>>        Set piColumnIndex to 0
-40950>>>        Set psCaption to "Carpeta blanco"
-40951>>>        Set psCSSClass to "ZonaPdf ZonaBlanco"
-40952>>>
-40952>>>        Object oTextoBlanco is a cWebLabel
-40954>>>            Set piColumnSpan to 0
-40955>>>            Set psCaption to "Arrastra aquí los PDFs para guardarlos en la carpeta blanco"
-40956>>>            Set psCSSClass to "TextoZona"
-40957>>>        End_Object
-40958>>>    End_Object
-40959>>>
-40959>>>    // Zona para arrastrar PDFs a la carpeta "negro"
-40959>>>    Object oGrupoNegro is a cWebGroup
-40961>>>        Set piColumnSpan to 6
-40962>>>        Set piColumnIndex to 6
-40963>>>        Set psCaption to "Carpeta negro"
-40964>>>        Set psCSSClass to "ZonaPdf ZonaNegro"
-40965>>>
-40965>>>        Object oTextoNegro is a cWebLabel
-40967>>>            Set piColumnSpan to 0
-40968>>>            Set psCaption to "Arrastra aquí los PDFs para guardarlos en la carpeta negro"
-40969>>>            Set psCSSClass to "TextoZona"
-40970>>>        End_Object
-40971>>>    End_Object
-40972>>>
-40972>>>    // Arrastrar archivos: los dos grupos son zonas donde soltar
-40972>>>    Object oDragDropFileHelper is a cWebDragDropFileHelper
-40974>>>        Send RegisterDropTarget oGrupoBlanco C_WebDropOnControl
-40975>>>        Send RegisterDropTarget oGrupoNegro C_WebDropOnControl
-40976>>>
-40976>>>        // Se llama por cada archivo soltado: segun el grupo, blanco o negro
-40976>>>        Function OnFileDrop String sFileName BigInt iBytes String sMime Handle hoDropTarget WebDropPosition eDropPosition Returns String
-40979>>>            String sRuta
-40979>>>
-40979>>>            If (hoDropTarget = oGrupoNegro) Begin
-40981>>>                Get RutaSubida sFileName sMime "negro" to sRuta
-40982>>>            End
-40982>>>>
-40982>>>            Else Begin
-40983>>>                Get RutaSubida sFileName sMime "blanco" to sRuta
-40984>>>            End
-40984>>>>
-40984>>>
-40984>>>            Function_Return sRuta
-40985>>>        End_Function
-40986>>>
-40986>>>        Procedure OnFileFinished String sFileName String sLocalPath
-40989>>>            String sCarpeta
-40989>>>
-40989>>>            Forward Send OnFileFinished sFileName sLocalPath
-40991>>>
-40991>>>            Move "blanco" to sCarpeta
-40992>>>            If (Pos("\negro\", Lowercase(sLocalPath)) > 0) Begin
-40994>>>                Move "negro" to sCarpeta
-40995>>>            End
-40995>>>>
-40995>>>            Send ShowInfoBox ('"' + sFileName + '" guardado en la carpeta ' + sCarpeta + '.') "PDF subido"
-40996>>>        End_Procedure
-40997>>>    End_Object
-40998>>>
-40998>>>End_Object
-40999>    Set phoDefaultView to oDashboard
-41000>
-41000>End_Object
-41001>
-41001>Send StartWebApp of oWebApp
-41002>
+40946>>>    // Ruta donde se guarda el archivo, o "" para cancelar la subida si no es PDF
+40946>>>    Function RutaSubida String sFileName String sMime String sCarpeta Returns String
+40949>>>        Boolean bPdf
+40949>>>
+40949>>>        Get EsPdf sFileName sMime to bPdf
+40950>>>        If (not(bPdf)) Begin
+40952>>>            Send ShowInfoBox ('"' + sFileName + '" no es un PDF. Solo se pueden subir archivos PDF.') "Archivo no válido"
+40953>>>            Function_Return ""
+40954>>>        End
+40954>>>>
+40954>>>
+40954>>>        Function_Return (CarpetaPdf(Self, sCarpeta) + sFileName)
+40955>>>    End_Function
+40956>>>
+40956>>>    // Boton para subir PDFs a la carpeta "blanco"
+40956>>>    Object oSubirBtn is a cWebFileUploadButton
+40958>>>        Set piColumnSpan to 4
+40959>>>        Set psCaption to "Subir PDF a blanco"
+40960>>>        Set psCSSClass to "BotonPdf"
+40961>>>        // Sin psAccept: el filtro del navegador quita los archivos que no son PDF
+40961>>>        // antes de enviarlos y DataFlex da el error 999. La validacion se hace
+40961>>>        // en el servidor (RutaSubida), que avisa con un mensaje en espanol.
+40961>>>
+40961>>>        Function OnFileUpload String sFileName BigInt iBytes String sMime Returns String
+40964>>>            String sRuta
+40964>>>            Get RutaSubida sFileName sMime "blanco" to sRuta
+40965>>>            Function_Return sRuta
+40966>>>        End_Function
+40967>>>
+40967>>>        Procedure OnFileFinished String sFileName String sLocalPath
+40970>>>            Forward Send OnFileFinished sFileName sLocalPath
+40972>>>            Send ComprobarSubida sFileName sLocalPath "blanco"
+40973>>>        End_Procedure
+40974>>>    End_Object
+40975>>>
+40975>>>    // Zona para arrastrar PDFs a la carpeta "blanco"
+40975>>>    Object oGrupoBlanco is a cWebGroup
+40977>>>        Set piColumnSpan to 6
+40978>>>        Set piColumnIndex to 0
+40979>>>        Set psCaption to "Carpeta blanco"
+40980>>>        Set psCSSClass to "ZonaPdf ZonaBlanco"
+40981>>>
+40981>>>        Object oTextoBlanco is a cWebLabel
+40983>>>            Set piColumnSpan to 0
+40984>>>            Set psCaption to "Arrastra aquí los PDFs para guardarlos en la carpeta blanco"
+40985>>>            Set psCSSClass to "TextoZona"
+40986>>>        End_Object
+40987>>>    End_Object
+40988>>>
+40988>>>    // Zona para arrastrar PDFs a la carpeta "negro"
+40988>>>    Object oGrupoNegro is a cWebGroup
+40990>>>        Set piColumnSpan to 6
+40991>>>        Set piColumnIndex to 6
+40992>>>        Set psCaption to "Carpeta negro"
+40993>>>        Set psCSSClass to "ZonaPdf ZonaNegro"
+40994>>>
+40994>>>        Object oTextoNegro is a cWebLabel
+40996>>>            Set piColumnSpan to 0
+40997>>>            Set psCaption to "Arrastra aquí los PDFs para guardarlos en la carpeta negro"
+40998>>>            Set psCSSClass to "TextoZona"
+40999>>>        End_Object
+41000>>>    End_Object
+41001>>>
+41001>>>    // Arrastrar archivos: los dos grupos son zonas donde soltar
+41001>>>    Object oDragDropFileHelper is a cWebDragDropFileHelper
+41003>>>        Send RegisterDropTarget oGrupoBlanco C_WebDropOnControl
+41004>>>        Send RegisterDropTarget oGrupoNegro C_WebDropOnControl
+41005>>>
+41005>>>        // Se llama por cada archivo soltado: segun el grupo, blanco o negro
+41005>>>        Function OnFileDrop String sFileName BigInt iBytes String sMime Handle hoDropTarget WebDropPosition eDropPosition Returns String
+41008>>>            String sRuta
+41008>>>
+41008>>>            If (hoDropTarget = oGrupoNegro) Begin
+41010>>>                Get RutaSubida sFileName sMime "negro" to sRuta
+41011>>>            End
+41011>>>>
+41011>>>            Else Begin
+41012>>>                Get RutaSubida sFileName sMime "blanco" to sRuta
+41013>>>            End
+41013>>>>
+41013>>>
+41013>>>            Function_Return sRuta
+41014>>>        End_Function
+41015>>>
+41015>>>        Procedure OnFileFinished String sFileName String sLocalPath
+41018>>>            String sCarpeta
+41018>>>
+41018>>>            Forward Send OnFileFinished sFileName sLocalPath
+41020>>>
+41020>>>            Move "blanco" to sCarpeta
+41021>>>            If (Pos("\negro\", Lowercase(sLocalPath)) > 0) Begin
+41023>>>                Move "negro" to sCarpeta
+41024>>>            End
+41024>>>>
+41024>>>            Send ComprobarSubida sFileName sLocalPath sCarpeta
+41025>>>        End_Procedure
+41026>>>    End_Object
+41027>>>
+41027>>>End_Object
+41028>    Set phoDefaultView to oDashboard
+41029>
+41029>End_Object
+41030>
+41030>Send StartWebApp of oWebApp
+41031>
 Summary
-Memory Available: 11704655872
+Memory Available: 11865157632
 Total Warnings : 0
 Total Errors   : 0
-Total Symbols  : 26117
+Total Symbols  : 26129
 Total Resources: 0
-Total Commands : 41001
+Total Commands : 41030
 Total Windows  : 0
 Total Pages    : 0
-Static Data    : 514801
-Message area   : 275003
-Total Blocks   : 18016
+Static Data    : 515039
+Message area   : 275111
+Total Blocks   : 18025

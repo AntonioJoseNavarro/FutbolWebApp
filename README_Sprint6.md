@@ -2,7 +2,7 @@
 
 | Dato | Detalle |
 |---|---|
-| **Rama** | `feature/sprint6-filtros` |
+| **Ramas** | `feature/sprint6-filtros`, `feature/validacion-firma-pdf` |
 
 Objetivo del sprint:
 1. Filtrar las listas de `SelectJugador` y `SelectEntrenador` por **nacionalidad**, **equipo** y **liga**.
@@ -10,7 +10,7 @@ Objetivo del sprint:
 
 Archivos propios modificados:
 - `AppSrc/SelectJugador.wo` y `AppSrc/SelectEntrenador.wo`: filtros.
-- `AppSrc/SubirFiles.wo`: vista nueva para subir PDFs.
+- `AppSrc/SubirFiles.wo`: vista nueva para subir PDFs y, después, validación por la firma `%PDF`.
 - `AppSrc/WebResourceManager.wo`: registro de las carpetas `blanco` y `negro`.
 - `AppSrc/WebApp.src`: registro de la vista nueva y opción **Subir PDFs** en el menú.
 - `AppHtml/CssStyle/application.css`: secciones 36 (filtros) y 37 (Subir PDFs) e iconos del menú.
@@ -63,6 +63,20 @@ Encima de la lista hay tres combos (**Nacionalidad**, **Liga** y **Equipo**) y l
 ## 4. Git: PDFs como binarios
 Al hacer `git add` de los PDFs de prueba, Git avisó de que cambiaría sus saltos de línea (LF a CRLF), como hace con los archivos de texto. En un PDF eso puede dañar el archivo. Se añade `.gitattributes` con `*.pdf binary` para que Git no toque nunca los PDFs.
 
+## 5. Validación por la firma del archivo (`%PDF`) (`feature/validacion-firma-pdf`)
+La extensión y el MIME solo miran el nombre del archivo: el MIME lo saca el navegador de la extensión. Un `.txt` renombrado a `.pdf` pasaba la validación aunque por dentro siguiera siendo texto.
+
+- **Firma:** todo PDF real empieza por los caracteres `%PDF`. Después de subir el archivo se leen sus 4 primeros bytes y se comprueba que sean `%PDF`.
+- **Cuándo:** en `OnFileFinished`, porque en `OnFileUpload` y `OnFileDrop` el archivo todavía no está en el servidor (solo se tiene el nombre, el tamaño y el MIME).
+- **Función `FirmaPdf`:**
+  - `Seq_New_Channel` pide un canal libre (`Use seq_chnl.pkg`).
+  - `Direct_Input` con `"binary:"` abre el archivo tal cual, byte a byte.
+  - `Read_Block` lee los 4 primeros bytes.
+  - `Close_Input` y `Seq_Release_Channel` cierran el archivo y liberan el canal.
+- **Procedimiento `ComprobarSubida`:** si la firma no es `%PDF`, borra el archivo con `EraseFile` (solo si la ruta no está vacía, porque `EraseFile` sin ruta borraría la carpeta entera) y avisa de que el contenido no es un PDF real. Si es correcta, muestra **"PDF subido"**.
+- Los dos `OnFileFinished` (botón y arrastrar) llaman a `ComprobarSubida`.
+- Así hay dos filtros: antes de subir, por el nombre (extensión y MIME), y después, por el contenido (firma).
+
 ## Pruebas
 
 | Prueba | Resultado |
@@ -75,4 +89,7 @@ Al hacer `git add` de los PDFs de prueba, Git avisó de que cambiaría sus salto
 | Botón **Subir PDF a blanco** con `pelota_blanca.pdf` | Aviso "PDF subido" y archivo en `blanco` |
 | Arrastrar `pelota_negra.pdf` a **Carpeta negro** | Aviso "PDF subido" y archivo en `negro` |
 | Arrastrar `prueba_no_pdf.txt` | Aviso **"Archivo no válido"**, no se guarda |
+| PDF real (`documento.pdf`) | Aviso "PDF subido" y se guarda |
+| PDF renombrado a `.txt` | Se rechaza antes de subir, por la extensión |
+| `.txt` renombrado a `.pdf` | Se sube, pero no empieza por `%PDF`: se borra y avisa |
 | Barra horizontal: opción **Subir PDFs** | Se abre la vista y la opción queda marcada |
