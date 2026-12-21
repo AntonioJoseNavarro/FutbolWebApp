@@ -13,8 +13,10 @@ Object oWebResourceManager is a cWebResourceManager
             Move (sHome + "\") to sHome
         End
 
-        Send RegisterUploadFolder (sHome + "blanco")
-        Send RegisterUploadFolder (sHome + "negro")
+        // Solo se registra "temporal" (sus subcarpetas blanco y negro heredan el permiso).
+        // Los PDFs se suben aquí, se comprueba su firma y el programa los mueve a
+        // blanco/negro; así nadie puede subir directamente a las carpetas finales.
+        Send RegisterUploadFolder (sHome + "temporal")
     End_Procedure
 
 End_Object
